@@ -53,7 +53,7 @@ Examples: <br>
     
 ---
 
-## $${\color{limegreen}\textsf{✨ What's new in v1.8}}$$
+## $${\color{limegreen}\textsf{✨ What's new in v2.0}}$$
 
 $\color{limegreen}\textsf{+}$ &nbsp; **Optimized load time for png and non-png ShaderToy modes**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Improved GUI, fixed crappy gfx card and driver crashes**  <br>
