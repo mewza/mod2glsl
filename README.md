@@ -308,7 +308,7 @@ Middle C (period 428) ≈ **8287 Hz**.
 ### Limitations
 
 > [!CAUTION]
-> - ShaderToy has a shader size limit (~64 KB), but you gain headroom from RLE pattern compression and `ivec4` packing for **8× byte storage** — effectively ~64 KB × 8 or more
+> - ShaderToy has a shader size limit, but you gain headroom from RLE pattern compression and `ivec4` packing for **8× byte storage** — effectively ~64 KB × 8 or more
 > - Large MODs may need pattern data in a texture rather than inline
 > - Effects need manual implementation
 > - No support for extended MOD formats (8-channel, etc.)
