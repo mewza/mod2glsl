@@ -1,0 +1,5 @@
+numpy
+scipy
+Pillow
+scikit-learn
+# optional: torch (the --modal gradient refinement, ddsp_refine.py; skipped with --no-ddsp or when torch is missing)
