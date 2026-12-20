@@ -329,7 +329,7 @@ def load_player(modfile, fmt):
         return mpa.load_xm_native(modfile)
     fn = getattr(me, f'load_{fmt}_native', None)
     if fn is None:
-        raise RuntimeError(f'no tracker model for {fmt.upper()} modules (MOD, S3M, XM and IT only)')
+        raise RuntimeError(f'no tracker model for {fmt.upper()} modules (MOD, S3M, XM and IT only: MPTM / SymMOD / MED / STM / MTM play as IT, M15 / NST / WOW as MOD)')
     return fn(modfile)
 
 

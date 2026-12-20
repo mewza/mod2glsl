@@ -3026,7 +3026,7 @@ DECIM   = {}                 # sample idx -> factor (0 = dropped), filled in the
 DC_STATS = {}                # sample idx -> removed DC (LSB), filled by _dc_remove_arr via the pre-pass
 _PRE_FAT_GAIN_DB = [0.0]     # --gain: drive into the FAT soft knee (dB)
 
-_SYNTHGRILA_VERSION = "2.0"   # product version (user 2026-09-12: "Synthgri-La v1.1"; 12-18: "update mod_player version to 2.0") — GLSL header comments, html title/logo, CLI banner
+_SYNTHGRILA_VERSION = "2.1"   # product version (user 2026-09-12: "Synthgri-La v1.1"; 12-18: "update mod_player version to 2.0"; 12-20: "make it 2.1 release") — GLSL header comments, html title/logo, CLI banner
 
 def _brand_outputs(bases, dirs=('.',), force=False):
     """--modal runs are branded SYNTHGRI-LA V<_SYNTHGRILA_VERSION> (user 2026-09-07) in EVERY output file they produce
@@ -3053,7 +3053,7 @@ def _brand_outputs(bases, dirs=('.',), force=False):
         _sms = ('modalSample(' in t) or ('sfSample(' in t)
         if not force and not _sms: continue
         t2 = hdr.sub(hdr_new, t)
-        # the tabs' /* ... */ banners keep "GLSL (The Last) MOD Player v2.0 (c) 2026 Orblivius" (user 12-18: "every tab should
+        # the tabs' /* ... */ banners keep "GLSL (The Last) MOD Player v2.1 (c) 2026 Orblivius" (user 12-18: "every tab should
         # look like this"): banner / banner_sms / banner_plain no longer rewrite them
         t2 = t2.replace('### GLSL MOD PLAYER ###', '### SYNTHGRI-LA ###')
         t2 = t2.replace("\u2014 GLSL (The Last) MOD Player</title>", "\u2014 SYNTHGRI-LA V%s</title>" % _SYNTHGRILA_VERSION)
@@ -4963,7 +4963,8 @@ class S3MFile:
 
 def detect_module_format(filename):
     """Detect module format. Tries signature first, then file extension as
-    fallback. Returns 'MOD', 'S3M', 'XM', 'IT', 'STM', 'MTM', or 'UNKNOWN'.
+    fallback. Returns 'MOD', 'S3M', 'XM', 'IT' (OpenMPT's .mptm too), 'STM', 'MTM', or 'UNKNOWN'
+    (SymMOD, MED, STM, MTM, M15 and WOW songs arrive here converted: as IT or MOD).
     Extension fallback handles cases where the signature check is fooled by
     slightly-mangled or non-standard headers."""
     import os
@@ -9924,8 +9925,9 @@ _ST_FRESH_INFO = {"id": "-1", "date": "0", "viewed": 0, "username": "", "likes":
 
 # The banner every tab starts with ends on this line, in place of the Compression notes (user 12-18, their block).
 _GUI_HINT = "GUI hint: Click on the visualizer to switch display modes"
-_MP_TITLE = "GLSL/HTML (The Last) MOD Player v2.0 © 2026 Orblivius"   # every tab banner's title (user 12-18: "use ©"; branding leaves it)
-_MP_FEATURES = ("   32 Tracks support, SymMOD / IT(+NNA) / XM / S3M / MOD loaders",   # under the title (user 12-18, their words)
+_MP_TITLE = "GLSL/HTML (The Last) MOD Player v2.1 © 2026 Orblivius"   # every tab banner's title (user 12-18: "use ©"; branding leaves it)
+_MP_FEATURES = ("   32 Tracks support, SymMOD / MED / IT(+NNA) / MPTM / XM / S3M / STM / MTM /",   # under the title (user 12-18, their words;
+                "   MOD / M15 / NST / WOW loaders",                                                # 12-20: "add in the listing ... additional formats", "MED too", "add MPTM to every listing")
                 "   DSP: 3D Surround, MegaBass, FAT, RVQ sample and vocal sample compression",
                 "   Synthgri-la sample modelling as a method of compression for samples",
                 "")
@@ -9953,7 +9955,7 @@ def _stamp_tabs(shader):
     if _m is None:
         return
     _bl = _m.group(0).rstrip('\n').split('\n')
-    _body = [_l for _l in _bl[1:-1] if not _re_sv.search(r'GUI hint:|32 Tracks support|Comb Reverb, FAT|^\s*DSP: |Synthgri-la sample modelling', _l)]
+    _body = [_l for _l in _bl[1:-1] if not _re_sv.search(r'GUI hint:|32 Tracks support|M15 / NST / WOW loaders|Comb Reverb, FAT|^\s*configurable resampler$|^\s*DSP: |Synthgri-la sample modelling', _l)]
     _cut = next((_i for _i, _l in enumerate(_body) if _l.strip().startswith('Compression:')), len(_body))
     _body = _body[:_cut]
     if _body and _body[-1].strip():
@@ -9980,6 +9982,183 @@ def _stamp_tabs(shader):
     for _rp in _rps:
         if _rp is not _com:
             _rp['code'] = _block + _unbanner(_rp.get('code', ''))
+
+
+_ST_VU_D_ALPHA = r"""
+// ── VU METERS (user 12-20: "compute it from or in Buffer D and write loopback values into alpha", "accumulative",
+//    "w/ degradation too"): the L / R level is computed HERE from the scope row (Buffer A row WAVE_BASE: .r = L, .g = R)
+//    and accumulated in this buffer's own ALPHA through the loopback (iChannel3); Image writes alpha 1.0, so none shows.
+//    row 0 / 1, px 0 = L / R level now (rises fast, decays every frame); px a = the level a frames ago
+//    row 2 / 3, px k = gantry k's L / R (the SDK Overdrive's k*18-frame cascade down the road); Buffer B's scene reads them
+//    rows 4..7 = the same four rows for how far the level OVERSHOOTS full scale (VU_HOT_AT), user 12-20 "whatever amount vu
+//    meters overshoot convert to brightness": Buffer B reads rows 6 / 7 and brightens the centre LEDs with it
+#ifndef WAVE_BASE
+#define WAVE_BASE 70
+#endif
+#define VU_GAIN    3.28    // Surrealizer's meter scale: RMS x 2.1 (RMS_METER_MAG) x 1.25 x 1.25 (MAG_RMS twice)
+#define VU_FALL    1.5     // per second: Surrealizer's meter fall (GUI.mm LVL_ACCEL 0.02 x MAG_RMS 1.25 per 60 Hz frame), linear
+#define VU_WIN     0.040   // seconds: newest slice of the scope row measured each frame (the row spans 0.5 s)
+#define VU_HOT_AT  1.0     // full scale: rows 4..7 hold how far the level overshoots it (Buffer B: extra brightness of the centre LEDs)
+float _vuAlpha(ivec2 p) {
+    int r = p.y & 3, hot = p.y >> 2;                   // rows 0..3 = the level, rows 4..7 = the same for its overshoot
+    if (p.x == 0 && r < 2) {
+        float x1 = iResolution.x - 1.0, w = iResolution.x * (VU_WIN / 0.5);
+        float acc = 0.0;
+        for (int i = 0; i < 32; ++i) {
+            vec4 t = texelFetch(iChannel1, ivec2(int(x1 - w * (float(i) + 0.5) / 32.0), WAVE_BASE), 0);
+            float v = (r == 0) ? t.r : t.g;
+            acc += v * v;
+        }
+        float raw = VU_GAIN * sqrt(acc / 32.0);
+        float x  = (hot == 0) ? clamp(raw, 0.0, 1.0) : clamp(raw - VU_HOT_AT, 0.0, 1.0);
+        float e  = texelFetch(iChannel3, p, 0).a;            // last frame's level (the accumulator)
+        float dt = clamp(iTimeDelta, 0.0, 0.1);
+        return clamp(max(e - VU_FALL * dt, x), 0.0, 1.0);   // Surrealizer's meter 1:1: instant rise, linear fall
+    }
+    if (r < 2) return texelFetch(iChannel3, ivec2(p.x - 1, p.y), 0).a;    // history: one frame older per pixel
+    float v = 0.0;                                                          // rows 2 / 3 (6 / 7): gantry p.x
+    for (int a = 0; a < 4; ++a) {
+        int age = min(p.x * 18 + a * 5, 159);
+        v = max(v, texelFetch(iChannel3, ivec2(age, p.y - 2), 0).a * exp(-float(a) * 0.45));
+    }
+    return clamp(v, 0.0, 1.0);
+}
+void mainImage(out vec4 O, vec2 C) {
+    _vuDMain(O, C);
+    ivec2 p = ivec2(C);
+    int r = p.y & 3;
+    if (p.y < 8 && ((r < 2 && p.x < 160) || (r >= 2 && p.x < 9))) O.a = _vuAlpha(p);
+}
+"""
+
+
+def _st_noskip_fixes(shader, maxw=820.0, scene_split=True):
+    """--shadertoy json, after st_noskip (user 12-20 on viz 25: "very sluggish and cutting line in half of screen", "it says it is
+    69 fps but it looks lke 10 fps", "optimize gfx plz in this visualizer and plug it back into mod_player"). The user's screen
+    recording: each half of the picture changed only ~10-15 times a second, the two halves on different refreshes (the line).
+      1. SR_DIV from iFrameRate (frames of the last second; 3 above 90 fps = a 120 Hz display, else 2) instead of iTimeDelta:
+         near 69 fps iTimeDelta sat on the 0.0145 threshold, so the divisor flipped between 3 and 2 from refresh to refresh
+         and scrambled the refresh phases;
+      2. scene_split (viz 25): Buffer D drew the 3D scene at the FULL canvas size (viz 25 never read VIZ_RENDER_MAX_W) in 2 bands
+         on 2 refreshes. Now the scene renders whole in Buffer B (the old import stub, read by no tab) at most VIZ_RENDER_MAX_W px
+         wide on refresh phase 0, and Buffer D scales it up under the full-size HUD on phase 1: one picture, no bands;
+      3. Buffer D's HUD reads this frame's song position from Buffer A (row 2 px 136/137) instead of two getPosition() searches
+         per pixel;
+      4. the gantry VU meters (user 12-20: "compute it from or in Buffer D and write loopback values into alpha"): Buffer D
+         computes the L / R level from the scope row and keeps it in its own alpha (_ST_VU_D_ALPHA); the scene in Buffer B reads
+         the 9 gantry levels from Buffer D on iChannel0.
+    Returns notes for the build log; leaves the json as it is where a pattern is not found."""
+    import re as _re_nf
+    notes = []
+    rps = shader.get('renderpass', [])
+    n = 0
+    for p in rps:
+        c2, k = _re_nf.subn(r'\(iTimeDelta\s*<\s*0\.0145\s*\?\s*(\d+)\s*:\s*(\d+)\)', r'(iFrameRate > 90.0 ? \1 : \2)', p.get('code', ''))
+        if k:
+            p['code'] = c2
+            n += k
+    if n:
+        notes.append(f'SR_DIV from iFrameRate ({n}x)')
+    if not scene_split:
+        return notes
+    byname = {p.get('name'): p for p in rps}
+    a, b, d = byname.get('Buffer A'), byname.get('Buffer B'), byname.get('Buffer D')
+    if a is None or b is None or d is None or 'DELETE THIS TAB' not in b.get('code', ''):
+        return notes + ['scene split skipped (no free Buffer B)']
+    if any(i.get('id') == 'XsXGR8' for p in rps if p is not b for i in p.get('inputs', [])):
+        return notes + ['scene split skipped (Buffer B is read)']
+    dc = d.get('code', '')
+    m = _re_nf.search(r'vec3\s+_VizScene\s*\(\s*vec2\s+fragCoord\s*\)\s*\{\s*vec4\s+o\s*=\s*vec4\(0\.0\)\s*;\s*(_v\d+)mainImage\s*\(\s*o\s*,'
+                      r'\s*fragCoord\s*\)\s*;\s*return\s+o\.rgb\s*;\s*\}', dc)
+    if not m:
+        return notes + ['scene split skipped (no _VizScene adapter)']
+    tag = m.group(1)
+    s0 = dc.rfind('\n', 0, dc.find(tag)) + 1
+    pre, scene, post = dc[:s0], dc[s0:m.end()], dc[m.end():]
+    if tag in post:
+        return notes + ['scene split skipped (scene code after the adapter)']
+    _nocom = lambda t: _re_nf.sub(r'//[^\n]*', '', _re_nf.sub(r'/\*.*?\*/', '', t, flags=_re_nf.S))
+    _dn = lambda ln: _re_nf.match(r'\s*#define\s+(\w+)', ln)
+    keep_defs = [ln for ln in scene.split('\n') if _dn(ln) and _re_nf.search(r'\b' + _dn(ln).group(1) + r'\b', _nocom(post))
+                 and not _re_nf.search(r'#define\s+' + _dn(ln).group(1) + r'\b', pre)]
+    post, kg = _re_nf.subn(r'\(iFrame\s*%\s*SR_DIV\)\s*!=\s*\(iMouse\.z\s*>\s*0\.0\s*\?\s*0\s*:\s*min\(int\(C\.y\s*\*\s*\d+\.0\s*/\s*'
+                           r'iResolution\.y\)\s*,\s*\d+\)\s*%\s*SR_DIV\)', '(iFrame % SR_DIV) != (1 % SR_DIV)', post)
+    if kg != 1:
+        return notes + ['scene split skipped (band gate not found)']
+    post = _re_nf.sub(r'// st_noskip: band k of [^\n]*', '// scene split (mod_player 12-20): the whole frame on refresh phase 1 '
+                      '(Buffer B drew the scene on phase 0), held on the other refreshes', post)
+    _com = next((p for p in rps if p.get('type') == 'common'), {}).get('code', '')
+    _ms = _re_nf.search(r'struct\s+Position\s*\{[^}]*\}', _com)
+    _has_speed = bool(_ms and _re_nf.search(r'\bspeed\b', _ms.group(0)))
+    hoist = ('(px == 136 || px == 137)' in a.get('code', '')
+             and not (_has_speed and _re_nf.search(r'\.speed\b', _nocom(post))))   # speed is not stored: keep the search if the HUD reads it
+    if hoist:
+        post = post.replace('getPosition(iTime)', '_ssPosA()')
+    dmid = ('// ── scene split (mod_player 12-20, user: "very sluggish and cutting line in half of screen"): the 3D scene is drawn\n'
+            '//    whole in Buffer B (iChannel2 here) at most VIZ_RENDER_MAX_W px wide on refresh phase 0; this tab scales it up\n'
+            '//    under the full-size HUD on phase 1.\n'
+            + ''.join(ln.strip() + '   // (from the scene code, now in Buffer B)\n' for ln in keep_defs) +
+            'vec3 _VizScene(vec2 fragCoord) {\n'
+            '    float _sc = max(1.0, iResolution.x / VIZ_RENDER_MAX_W);\n'
+            '    vec2 _sub = floor(iResolution.xy / _sc);\n'
+            '    vec2 _p = clamp(fragCoord / iResolution.xy * _sub, vec2(0.5), _sub - 0.5);\n'
+            '    return texture(iChannel2, _p / iResolution.xy).rgb;\n'
+            '}\n')
+    if hoist:
+        dmid += ('Position _ssPosA() {   // this frame\'s getPosition(iTime), searched once in Buffer A (row 2 px 136 / 137)\n'
+                 '    vec4 _a = texelFetch(iChannel1, ivec2(136, 2), 0);\n'
+                 '    Position _q;\n'
+                 '    _q.songPos = int(_a.x + 0.5); _q.pattern = int(_a.y + 0.5); _q.row = int(_a.z + 0.5); _q.tick = _a.w;\n'
+                 '    _q.rowTime = texelFetch(iChannel1, ivec2(137, 2), 0).x;\n'
+                 + ('    _q.speed = 0;   // not stored; the HUD reads no .speed\n' if _has_speed else '') +
+                 '    return _q;\n'
+                 '}\n')
+    bmid = ('// ── scene split (mod_player 12-20): this tab draws Buffer D\'s 3D scene in its lower-left corner, at most VIZ_RENDER_MAX_W\n'
+            '//    px wide, whole, on refresh phase 0 (held on the other refreshes); the scene code below sees that corner as its screen.\n'
+            'float _ssSc() { return max(1.0, iResolution.x / VIZ_RENDER_MAX_W); }\n'
+            'vec3 _ssRes() { return vec3(floor(iResolution.xy / _ssSc()), 1.0); }\n'
+            '#define iResolution _ssRes()\n')
+    bend = ('\n#undef iResolution\n'
+            'void mainImage(out vec4 O, in vec2 C) {\n'
+            '    vec2 _sub = floor(iResolution.xy / _ssSc());\n'
+            '    if (C.x > _sub.x + 1.0 || C.y > _sub.y + 1.0) { O = vec4(0.0); return; }   // outside the corner (+1 px edge for the filter)\n'
+            '    if (iFrame > 1 && (iFrame % SR_DIV) != 0) { O = texelFetch(iChannel3, ivec2(C), 0); return; }   // held refresh\n'
+            '    O = vec4(_VizScene(min(C, _sub - 0.5)), 1.0);\n'
+            '}\n')
+    din = {i.get('channel'): i for i in d.get('inputs', [])}
+    bself = next((i for i in b.get('inputs', []) if i.get('channel') == 3), None)
+    if 1 not in din or 2 not in din or din[2].get('type') != 'cubemap' or bself is None:
+        return notes + ['scene split skipped (inputs not as expected)']
+    import copy as _copy_nf
+    b['inputs'] = ([_copy_nf.deepcopy(din[0])] if (0 in din and 'iChannel0' in _nocom(scene)) else []) \
+                  + [_copy_nf.deepcopy(din[1]), _copy_nf.deepcopy(din[2]), bself]
+    newd2 = _copy_nf.deepcopy(bself)
+    newd2['channel'] = 2
+    newd2.setdefault('sampler', {})['filter'] = 'linear'
+    d['inputs'] = [i for i in d.get('inputs', []) if i.get('channel') != 2] + [newd2]
+    d['inputs'].sort(key=lambda i: i.get('channel', 0))
+    _vu_re = r'_v25VULVL\[_kk\]\s*=\s*texelFetch\(\s*iChannel1\s*,\s*ivec2\(\s*141\s*\+\s*_kk\s*,\s*2\s*\)\s*,\s*0\s*\)\s*\.rg\s*;'
+    _dm_re = r'void\s+mainImage\s*\(\s*out\s+vec4\s+O\s*,\s*(?:in\s+)?vec2\s+C\s*\)\s*\{'
+    if ((din.get(3) or {}).get('id') == 'XdfGR8' and len(_re_nf.findall(_vu_re, scene)) == 1
+            and len(_re_nf.findall(_dm_re, post)) == 1 and 'iChannel0' not in _nocom(scene)):
+        scene = _re_nf.sub(_vu_re, '_v25VULVL[_kk] = vec2(texelFetch(iChannel0, ivec2(_kk, 2), 0).a, texelFetch(iChannel0, ivec2(_kk, 3), 0).a);'
+                           '   // gantry L / R from Buffer D\'s alpha (its last frame; user 12-20)', scene)
+        scene = _re_nf.sub(r'_v25VUHOT\[_kk\]\s*=\s*texelFetch\(\s*iChannel1\s*,\s*ivec2\(\s*141\s*\+\s*_kk\s*,\s*2\s*\)\s*,\s*0\s*\)\s*\.ba\s*;',
+                           '_v25VUHOT[_kk] = vec2(texelFetch(iChannel0, ivec2(_kk, 6), 0).a, texelFetch(iChannel0, ivec2(_kk, 7), 0).a);'
+                           '   // gantry L / R overshoot from Buffer D\'s alpha rows 6 / 7 (user 12-20)', scene)
+        post = _re_nf.sub(_dm_re, 'void _vuDMain(out vec4 O, vec2 C) {', post) + _ST_VU_D_ALPHA
+        _bd = _copy_nf.deepcopy(din[3])
+        _bd['channel'] = 0
+        b['inputs'] = [i for i in b['inputs'] if i.get('channel') != 0] + [_bd]
+        b['inputs'].sort(key=lambda i: i.get('channel', 0))
+        notes.append('VU meters: Buffer D computes L / R and keeps them in its alpha (loopback); Buffer B reads the gantries from it')
+    else:
+        notes.append('VU meters stay in Buffer A (Buffer D alpha wiring not applicable)')
+    b['code'] = pre + bmid + scene + bend
+    d['code'] = pre + dmid + post
+    notes.append(f'viz scene in Buffer B at <= {maxw:.0f} px wide, whole (phase 0); Buffer D = HUD + scale-up (phase 1), no bands'
+                 + ('; HUD position from Buffer A' if hoist else ''))
+    return notes
 
 
 def _strip_json_fx(code):
@@ -10867,9 +11046,10 @@ def create_shadertoy_glsl(mod, output_file, downsample=1, compress=True, compres
                 len(getattr(mod, 'samples', []) or []))
     data_source_comment = "Embedded data (no PNG required)" if use_embedded else f"All data in 1024×1024 RGBA PNG: {png_file}"
     common_glsl = f"""/* ============================================================================
-   GLSL (The Last) MOD Player v2.0 (c) 2026 Orblivius
-   32 Tracks support, SymMOD/IT(+NNA)/XM/S3M/MOD loader, 3D Surround, PhatBass,
-   Comb Reverb, FAT, RVQ sample compression, configurable resampler
+   GLSL (The Last) MOD Player v2.1 (c) 2026 Orblivius
+   32 Tracks support, SymMOD/MED/IT(+NNA)/MPTM/XM/S3M/STM/MTM/MOD/M15/NST/WOW
+   loader, 3D Surround, PhatBass, Comb Reverb, FAT, RVQ sample compression,
+   configurable resampler
    COMMON TAB
    Visualizer: {viz_name}
    Contact: subband@gmail.com or
@@ -11653,9 +11833,10 @@ float getChannelOutput(int ch, float time, Position pos, float rowTime) {{
                     '#endif'
                     if (_XBASS_POST[0] and _XBASS_ON == 'true') else '')
     sound_glsl = f"""/* ============================================================================
-   GLSL (The Last) MOD Player v2.0 (c) 2026 Orblivius
-   32 Tracks support, SymMOD/IT(+NNA)/XM/S3M/MOD loader, 3D Surround, PhatBass,
-   Comb Reverb, FAT, RVQ sample compression, configurable resampler
+   GLSL (The Last) MOD Player v2.1 (c) 2026 Orblivius
+   32 Tracks support, SymMOD/MED/IT(+NNA)/MPTM/XM/S3M/STM/MTM/MOD/M15/NST/WOW
+   loader, 3D Surround, PhatBass, Comb Reverb, FAT, RVQ sample compression,
+   configurable resampler
    SOUND TAB
    Visualizer: {viz_name}
    Contact: subband@gmail.com or
@@ -11878,6 +12059,37 @@ vec2 mainSound(int samp, float time) {{
     surrL *= normFactor; surrR *= normFactor;
     centL *= normFactor; centR *= normFactor;
     
+    // ── PhatBass — LIGHT low-shelf bass boost (mix-wide, 1 tap) — FIRST, on the input (user 12-20) ──
+    // The old version called getChannelOutput THREE times per channel (now/0.5ms/
+    // 8ms) → 3 inlined copies of the heavy mixer in the Sound tab = very slow
+    // ANGLE compile ("loading forever"). This rebuilds it light, the way it used
+    // to be: reuse the ALREADY-computed dry mix for the "now" tap (free —
+    // surrL+surrR+centL+centR == the normalized mono mix), plus ONE getMixedMono
+    // tap at 0.5 ms for the 2-tap boxcar low-pass (first null ~1 kHz → passes
+    // bass, kills mids). One mixer inline instead of three → ~3× faster load.
+    // Bass DOUBLED (mono boost added to both channels) for a pronounced low end;
+    // bass is centered so mono is fine, and the downstream soft-limiter catches
+    // peaks. Haas widening dropped (it was the 3rd, costliest tap). Ear-verify.
+    // LPF cutoff = 1/(2·T). 0.002 s ⇒ ~250 Hz bass focus.
+    const float PHAT_SHELF_T     = 0.001;   // 1 ms → ripple dip ~500 Hz (out of deep bass)
+    const float PHAT_SHELF_DEPTH = 0.45;    // reduced — less limiter slam / distortion
+    vec2 _phatPB = vec2(0.0);
+    if (enablePhatBass) {{
+        float tA = playbackTime - PHAT_SHELF_T;
+        if (tA >= 0.0) {{
+            float dryMono = surrL + surrR + centL + centR;   // == getMixedMono(playbackTime), free
+            // 1-pole-STYLE low-shelf (stateless): HEAVY dry + LIGHT short-delay.
+            // The old 0.5/0.5 boxcar was a comb filter — a DEEP null at 250 Hz
+            // (and 750/1250…) = the hollow/phasey "reverb-ish" artifact. Weighting
+            // the delayed tap light (0.28) turns those nulls into shallow ~-7 dB
+            // ripple; low-freq gain stays 1.0 so bass weight is unchanged.
+            float lpMono  = 0.72 * dryMono + 0.28 * getMixedMono(tA, getPosition(tA), rowTime);
+            _phatPB = vec2(lpMono * PHAT_SHELF_DEPTH);       // smooth low-shelf → both channels
+            centL += _phatPB.x; centR += _phatPB.y;   // on the INPUT, ahead of 3D (user 12-20: "input -> PhatBass -> 3D ->
+            // lim+FAT4X -> output"); a mono add, so 3D (which works on surrL - surrR only) sees the same difference as before
+        }}
+    }}
+
     // ── Only3D — 2-tap precomputed allpass (ported from mod_player.py) ──────
     // Direct port of Only3D.h (Dmitry Boldyrev / mss): two 1st-order allpass
     // filters at different freqs make phase-shifted copies of the stereo
@@ -11911,35 +12123,6 @@ vec2 mainSound(int samp, float time) {{
         }}
     }}
     
-    // ── PhatBass — LIGHT low-shelf bass boost (mix-wide, 1 tap) ─────────────────
-    // The old version called getChannelOutput THREE times per channel (now/0.5ms/
-    // 8ms) → 3 inlined copies of the heavy mixer in the Sound tab = very slow
-    // ANGLE compile ("loading forever"). This rebuilds it light, the way it used
-    // to be: reuse the ALREADY-computed dry mix for the "now" tap (free —
-    // surrL+surrR+centL+centR == the normalized mono mix), plus ONE getMixedMono
-    // tap at 0.5 ms for the 2-tap boxcar low-pass (first null ~1 kHz → passes
-    // bass, kills mids). One mixer inline instead of three → ~3× faster load.
-    // Bass DOUBLED (mono boost added to both channels) for a pronounced low end;
-    // bass is centered so mono is fine, and the downstream soft-limiter catches
-    // peaks. Haas widening dropped (it was the 3rd, costliest tap). Ear-verify.
-    // LPF cutoff = 1/(2·T). 0.002 s ⇒ ~250 Hz bass focus.
-    const float PHAT_SHELF_T     = 0.001;   // 1 ms → ripple dip ~500 Hz (out of deep bass)
-    const float PHAT_SHELF_DEPTH = 0.45;    // reduced — less limiter slam / distortion
-    vec2 _phatPB = vec2(0.0);
-    if (enablePhatBass) {{
-        float tA = playbackTime - PHAT_SHELF_T;
-        if (tA >= 0.0) {{
-            float dryMono = surrL + surrR + centL + centR;   // == getMixedMono(playbackTime), free
-            // 1-pole-STYLE low-shelf (stateless): HEAVY dry + LIGHT short-delay.
-            // The old 0.5/0.5 boxcar was a comb filter — a DEEP null at 250 Hz
-            // (and 750/1250…) = the hollow/phasey "reverb-ish" artifact. Weighting
-            // the delayed tap light (0.28) turns those nulls into shallow ~-7 dB
-            // ripple; low-freq gain stays 1.0 so bass weight is unchanged.
-            float lpMono  = 0.72 * dryMono + 0.28 * getMixedMono(tA, getPosition(tA), rowTime);
-            _phatPB = vec2(lpMono * PHAT_SHELF_DEPTH);       // smooth low-shelf → both channels
-        }}
-    }}
-
     // ── XBass (--xbass): libmodplug's bass expansion, STATELESS form ─────────
     // snd_dsp.cpp:442 is a BOXCAR moving average of the L+R sum over the last
     // N samples, added to the mix. A fragment shader has no per-sample state,
@@ -11968,13 +12151,13 @@ vec2 mainSound(int samp, float time) {{
     }}
 
     vec2 _out = vec2(surrL + centL, surrR + centR);
-    // FINAL chain (user 2026-08-14): 3D → PhatBass → reverb → soft-knee+FAT,
+    // FINAL chain (user 2026-12-20): PhatBass → 3D → reverb → soft-knee+FAT (was 3D → PhatBass, 08-14),
     // then runtime: soundfield → maximizer. FAT is the LAST shader stage (below,
     // after the reverb block); _phatPB adds here, right after the branch join.
 #endif // USE_TIMELINE_DSP
 
 #if !USE_TIMELINE_DSP
-    _out += _phatPB{_XB_PRE_ADD};   // LF shelf / XBass — bass → knee+FAT → reverb (pre unless --xbass-post)
+    _out += vec2(0.0){_XB_PRE_ADD};   // XBass (pre unless --xbass-post); PhatBass is already in, ahead of 3D (user 12-20)
 #endif
     // ── FAT4X harmonic exciter — bass → knee+FAT → reverb (user ear-tune
     // 2026-08-14). Classic 0.85 soft knee pre-compresses into cs1; the reverb
@@ -11991,7 +12174,7 @@ vec2 mainSound(int samp, float time) {{
 #ifndef FAT4X_MIX
 #define FAT4X_MIX 0.85
 #endif
-        _out = mix(_out, _fat, FAT4X_MIX);         // tilt blend (0.85 = slight darken; --shadertoy: 1.0 = FAT4X full)
+        _out = mix(_out, _fat, FAT4X_MIX);         // tilt blend (0.85 = slight darken; --shadertoy: 0.5)
         _out *= 1.0 / mix(0.90, 0.69137, FAT4X_MIX);   // constant after FAT, no limiter: its peak → 1.0 (x1.446 at full FAT; user 12-19)
     }}{_XB_POST_ADD}
 
@@ -18790,7 +18973,22 @@ vec3  _v25ACOL[_v25ARCHN];
 // of a 144-band log analyzer (user: "different lamp posts, different part of
 // the spectrum further ahead") — bass on the nearest gantry, treble down the road.
 float _v25LED[_v25ARCHN * _v25NLED];
-float _v25VULVL[_v25ARCHN];   // per-arch overall VU level (drives the uniform ELBOW bulb)
+vec2  _v25VULVL[_v25ARCHN];   // per-arch VU level (x = L, y = R; page: Buffer A px 141+k, --shadertoy json: Buffer D's alpha) — drives the tip cells + ELBOW bulb (Surrealizer's Overdrive 1:1, user 12-20)
+float _v25vuSide(int k, float sx) { return sx < 0.0 ? _v25VULVL[k].x : _v25VULVL[k].y; }   // left arm = L meter, right arm = R
+// VU BAR (user 12-20: "why is there black holes in the leds", "they eminate from center outward in surrealizer"):
+// every cell of an arm is one segment of that arm's meter, lit from the road-centre tip (cell 0) outward as far
+// as the level reaches; the end cell partly lit. Returns 0..1 for cell index `cell`.
+float _v25bar(int k, float sx, float cell) { return clamp(_v25vuSide(k, sx) * float(_v25NLED) - cell, 0.0, 1.0); }
+#define _v25UNLIT 0.05   // unlit LED cells (user 12-20 "make unlit LEDs darker way darker"; was ~0.71 = 0.17 + 2.45 * 0.22); lit cap 1.45
+// OVERSHOOT GLOW (user 12-20: "when the VU meters are over some high value, convert it to additional brightness of the center
+// LEDs that glow", "whatever amount vu meters overshoot convert to brightness"): _v25VUHOT = how far the meter goes ABOVE full
+// scale (VU_HOT_AT in Buffer D of the --shadertoy json; Buffer A px 140 .ba on the page), with the meter's own instant rise /
+// linear fall. It brightens the centre cells: x _v25HOTGAIN at the road-centre tip cell, fading out over _v25HOTN cells.
+vec2  _v25VUHOT[_v25ARCHN];
+#define _v25HOTGAIN 4.0   // extra brightness per unit of overshoot (a lit cell = 1.45 .. 1.5)
+#define _v25HOTN    4.0   // centre cells that get it (the 4 tip cells)
+float _v25hot(int k, float sx, float cell) { return _v25HOTGAIN * (sx < 0.0 ? _v25VUHOT[k].x : _v25VUHOT[k].y) * clamp(1.0 - cell / _v25HOTN, 0.0, 1.0); }
+#define _v25GLOW 0.80     // default LED glow (tube halo + fog): user 12-20 "lower default glow a little"; was 1.0
 vec2  _v25AXY[_v25ARCHN];   // PERF: per-arch road-spline (dX,dY) cached ONCE in archSetup — these were re-evaluated per arch in FIVE per-pixel functions (archLightW, volGantry, beamMask, lampDiffuse, pole pass), ~100 redundant transcendentals/px
 
 float _v25nsin(float x) { return sin(x) * 0.5 + 0.5; }
@@ -18975,9 +19173,19 @@ void _v25archSetup() {
     // PER PIXEL inside archSetup (~265M fetches/frame at 720p) — that was the
     // sudden ShaderToy slowdown. Now: ARCHN cheap fetches per pixel.
     for (int _kk = 0; _kk < _v25ARCHN; ++_kk) {
-        _v25VULVL[_kk] = texelFetch(iChannel1, ivec2(100 + _kk, 2), 0).r;
-        for (int j = 0; j < _v25NLED; ++j)
-            _v25LED[_kk * _v25NLED + j] = _v25VULVL[_kk];
+        _v25VULVL[_kk] = texelFetch(iChannel1, ivec2(141 + _kk, 2), 0).rg;   // L / R RMS meters (user 12-20)
+        _v25VUHOT[_kk] = texelFetch(iChannel1, ivec2(141 + _kk, 2), 0).ba;   // L / R overshoot above full scale (user 12-20)
+        for (int j = 0; j < _v25NLED; ++j) {
+            // Each LED is its OWN spectrum band — the gantries play the analyzer, instead of
+            // all 16 cells repeating one flat envelope. Arch k reads k*18 frames back in the
+            // ring, so the pattern cascades down the road (near arches now, far arches then).
+            // Log-ish band spread bass->mids across the strip; POWER + x6 for meter punch.
+            // Same 144 texels for every pixel = fully cached, effectively free.
+            // (Surrealizer's Overdrive, copied 1:1 — user 12-20)
+            // mod2glsl 12-20: the cells are the VU bar now (_v25bar, "no black holes"); the per-cell spectrum
+            // (Buffer A row 67) is no longer read, so the array stays 0.
+            _v25LED[_kk * _v25NLED + j] = 0.0;
+        }
     }
     for (int k = 0; k < _v25ARCHN; ++k) {
         _v25AZ[k]   = (float(k) + 1.0 - fr) * _v25ARCHSP + _v25ARCHZ0;
@@ -19126,8 +19334,7 @@ vec3 _v25archLightW(vec3 ro, vec3 rd, float tmax, float ws, float boost) {
         // included) stays always-lit min+VU with the full hue glide.
         const float _tipN = 4.0;
         bool _onTip = lf < _tipN;
-        float lv = _onTip ? max(clamp(_v25VULVL[k] * _tipN - (_tipN - lf), 0.0, 1.0) * 1.45, 0.22)   // tip cells: minimal glow, and lit ones push BRIGHT (user)
-                          : _v25LED[k * _v25NLED + li];
+        float lv = _v25bar(k, q.x, float(li)) * 1.45;   // VU bar from the centre outward (user 12-20): lit cells push BRIGHT, unlit = _v25UNLIT below
         // deep floor: the player's 1-exp(-lit*INTENS) tone curve SATURATES on
         // near tubes — 0.22 vs 1.77 both hit white, which is why LED cells only
         // ever showed on faint distant arches. Unlit cells must be near-black
@@ -19154,7 +19361,7 @@ vec3 _v25archLightW(vec3 ro, vec3 rd, float tmax, float ws, float boost) {
                                 : 1.0 - float(li) / float(_v25NLED - 1), float(k))
                       * (0.22 * exp(-(dl * dl) / ww)
                       + 0.35 * exp(-(dl * dl) / (ww * 0.16))) * att
-                      * min(0.16 + 2.30 * lv, 1.5) * lgap;   // unlit cells = dim tinted ghost (user: black cells looked dead), still clearly OFF
+                      * (min(_v25UNLIT + 2.30 * lv, 1.5) + _v25hot(k, q.x, float(li))) * lgap * _v25GLOW;   // unlit cells: _v25UNLIT (user 12-20 "way darker"); + the overshoot at the centre; x _v25GLOW (user 12-20)
 
         if (st > 0.0) {
             // ---- casing: rim around the same axis, so the elbow can't gap ----
@@ -19354,11 +19561,11 @@ vec3 _v25volGantry(vec3 ro, vec3 rd, float tmax) {
             // LED-modulated in-scatter (user): each fog sample follows ITS
             // cell's live band value — at night the gantries literally PLAY
             // the spectrum into the fog around them.
-            float _arcn = (lx - _v25STRIPX) /
+            float _arcn = (abs(lx) - _v25STRIPX) /
                           max((_v25POLEU - _v25ARMDX - _v25STRIPX)
                               + length(vec2(_v25ARMDX, _v25ARMDY)), 1e-3);
-            float _glv = 0.08 + 1.9 * _v25LED[k * _v25NLED
-                              + int(clamp(_arcn, 0.0, 0.999) * float(_v25NLED))];
+            float _gcl = floor(clamp(_arcn, 0.0, 0.999) * float(_v25NLED));
+            float _glv = (0.08 + 1.9 * _v25bar(k, lx, _gcl) + _v25hot(k, lx, _gcl)) * _v25GLOW;   // the fog glows with the VU bar + the centre overshoot (user 12-20)
             // LOCALIZED (user): only rays passing NEAR the tube collect glow —
             // compact Gaussian on closest-approach distance kills the sky-wide
             // halo; the fog lights in a tight pocket around each fixture.
@@ -20304,7 +20511,7 @@ void _v25mainImage(out vec4 fragColor, in vec2 fragCoord) {
                     // it continues the progression at the pole-end hue (u=0), driven
                     // by the first-lit cell's value (user: the one place that differs)
                     poleCol = mix(poleCol, _v25ledTint(_v25ACOL[k], 0.0, float(k)) * 2.2 * fz * _v25zdark(t)
-                                  * (0.30 + 1.25 * _v25VULVL[k]), glowTop);   // MIN glow always + overall-VU-scaled brightness (user)
+                                  * (0.30 + 1.25 * _v25vuSide(k, sdx == 0 ? 1.0 : -1.0)), glowTop);   // MIN glow always + overall-VU-scaled brightness (user)
                 }
                 // ---- 3D lamp ARM: elbow + grey housing as real capsules (iq capIntersect).
                 //      The neon strip past the housing stays as glow (it IS the light).
@@ -20346,8 +20553,7 @@ void _v25mainImage(out vec4 fragColor, in vec2 fragCoord) {
                         float _plf = clamp(_ps / (_pspan + _priser), 0.0, 1.0) * float(_v25NLED);
                         bool  _pElb = (_pu > _ptip.x + 1e-4);
                         bool _pTip = _plf < 4.0;
-                        float _plv = _pTip ? max(clamp(_v25VULVL[k] * 4.0 - (4.0 - _plf), 0.0, 1.0) * 1.45, 0.22)
-                                   : _v25LED[k * _v25NLED + int(min(_plf, float(_v25NLED) - 1.0))];
+                        float _plv = _v25bar(k, hp.x - bx, floor(min(_plf, float(_v25NLED) - 1.0))) * 1.45;   // VU bar from the centre outward (user 12-20)
                         float _pgap = 0.04 + 0.96 * smoothstep(0.50, 0.28, abs(fract(_plf) - 0.5));
                         _pgap = max(_pgap, 1.0 - smoothstep(0.20, 0.55, _plf));
                         tPole   = t;
@@ -20355,7 +20561,7 @@ void _v25mainImage(out vec4 fragColor, in vec2 fragCoord) {
                                       1.0 - floor(min(_plf, float(_v25NLED) - 1.0)) / float(_v25NLED - 1),
                                       float(k))
                                 * core * 2.2 * fz * _v25zdark(t)
-                                * min(0.17 + 2.45 * _plv, 1.45) * _pgap;   // capped BELOW white-out; unlit cells ghost-glow (user)
+                                * (min(_v25UNLIT + 2.45 * _plv, 1.45) + _v25hot(k, hp.x - bx, floor(min(_plf, float(_v25NLED) - 1.0)))) * _pgap;   // capped BELOW white-out; unlit cells _v25UNLIT (user 12-20 "way darker"); + the overshoot at the centre (user 12-20)
                     }
                 }
             }
@@ -24950,9 +25156,10 @@ vec3 _VizScene(vec2 fragCoord){ vec4 o = vec4(0.0); _v30bmainImage(o, fragCoord)
 
 
     image_glsl = f"""/* ============================================================================
-   GLSL (The Last) MOD Player v2.0 (c) 2026 Orblivius
-   32 Tracks support, SymMOD/IT(+NNA)/XM/S3M/MOD loader, 3D Surround, PhatBass,
-   Comb Reverb, FAT, RVQ sample compression, configurable resampler
+   GLSL (The Last) MOD Player v2.1 (c) 2026 Orblivius
+   32 Tracks support, SymMOD/MED/IT(+NNA)/MPTM/XM/S3M/STM/MTM/MOD/M15/NST/WOW
+   loader, 3D Surround, PhatBass, Comb Reverb, FAT, RVQ sample compression,
+   configurable resampler
    IMAGE TAB — iChannel0: alphabet texture (shadertoy.com/view/4sf3RB)
                 iChannel1: Buffer A (audio + FFT + smoothed bands)
                 iChannel2: RGBA Noise Small  ← required for viz 6 smoke turbulence
@@ -25115,7 +25322,7 @@ makeStr(printBPMVal) {bpm_val_chars} _end
 makeStr(printSpdVal) {spd_val_chars} _end
 
 // ---- Static label strings ----
-makeStr(printHdr)   _NUM _NUM _NUM _ _G _L _S _L _ _M _O _D _ _P _L _A _Y _E _R _ _V _2 _DOT _0 _ _NUM _NUM _NUM _end
+makeStr(printHdr)   _NUM _NUM _NUM _ _G _L _S _L _ _M _O _D _ _P _L _A _Y _E _R _ _V _2 _DOT _1 _ _NUM _NUM _NUM _end
 makeStr(printCredit) _COPY _2 _0 _2 _6 _ _O _R _B _L _I _V _I _U _S _end
 makeStr(printLoad)   _L _O _A _D _I _N _G _DOT _DOT _DOT _end
 makeStr(printSpec)   _S _P _E _C _T _R _U _M _end
@@ -26494,7 +26701,7 @@ void mainImage(out vec4 O, vec2 C) {{
             "        float ticksPerSec = float(BPM) * 2.0 / 5.0;\n"
             "        float rowTime = float(SPEED) / ticksPerSec;\n"
             "        Position pos = getPosition(t);\n"
-            "        float s = 0.0;\n"
+            "        float s = 0.0, sL = 0.0, sR = 0.0;   // sL / sR: the same notes through channelPan, for the VU meters (user 12-20)\n"
             "        // Note-synth fallback (no VQ access in this tab) — see _synthWave.\n"
             "        for (int ch = 0; ch < NUM_CHANNELS; ch++) {\n"
             "            Note tn = getNote(pos.songPos, pos.row, ch);\n"
@@ -26523,11 +26730,13 @@ void mainImage(out vec4 O, vec2 C) {{
             "            float age   = max(0.0, t - trigT);\n"
             "            float env   = max(0.35, exp(-age * 3.5));\n"
             "            int wt = waveType[tn.instrument - 1];\n"
-            "            s += amp * env * _synthWave(wt, f, t);\n"
+            "            float _sm = amp * env * _synthWave(wt, f, t);\n"
+            "            s += _sm; sL += _sm * (1.0 - channelPan[min(ch, 31)]); sR += _sm * channelPan[min(ch, 31)];\n"
             "        }\n"
             "        s /= float(NUM_CHANNELS);\n"
             "        // Raw bipolar waveform row. tanh soft-clip: bias 0.5, range ±0.4.\n"
-            "        O = vec4(0.0, 0.0, 0.0, 0.5 + (s*1.5*(27.+2.25*s*s)/(27.+20.25*s*s)) * 0.4);\n"
+            "        // .rg = L / R raw (the VU meters' RMS, row 2 px 140), .a = the scope + FFT input as before\n"
+            "        O = vec4(vec2(sL, sR) * (2.0 / float(NUM_CHANNELS)), 0.0, 0.5 + (s*1.5*(27.+2.25*s*s)/(27.+20.25*s*s)) * 0.4);\n"
             "\n"
             "    } else if (py > WAVE_BASE && py < WAVE_BASE + WAVE_ROWS) {\n"
             "        // ── Rows 71-133: scroll — copy row above (one frame younger) ──\n"
@@ -26556,9 +26765,10 @@ void mainImage(out vec4 O, vec2 C) {{
     # Setup: Buffer A iChannel0 = Buffer A (self-ref)
     #        Image   iChannel1 = Buffer A output
     buffer_a_glsl = f"""/* ============================================================================
-   GLSL (The Last) MOD Player v2.0 (c) 2026 Orblivius
-   32 Tracks support, SymMOD/IT(+NNA)/XM/S3M/MOD loader, 3D Surround, PhatBass,
-   Comb Reverb, FAT, RVQ sample compression, configurable resampler
+   GLSL (The Last) MOD Player v2.1 (c) 2026 Orblivius
+   32 Tracks support, SymMOD/MED/IT(+NNA)/MPTM/XM/S3M/STM/MTM/MOD/M15/NST/WOW
+   loader, 3D Surround, PhatBass, Comb Reverb, FAT, RVQ sample compression,
+   configurable resampler
    Contact: subband@gmail.com or
             subband@protonmail.com
    GIT:     https://github.com/mewza/mod2glsl
@@ -26768,6 +26978,12 @@ void mainImage(out vec4 O, vec2 C) {{
         }} else if (px == 1) {{
             // Unused — toggle now uses px7 (prevPressed) for edge detection.
             O = texelFetch(iChannel0, ivec2(1, 2), 0);
+        }} else if (px == 136 || px == 137) {{
+            // this frame's getPosition(iTime) for Buffer D's HUD in the --shadertoy json: one search a frame instead of two
+            // per pixel (user 12-20 "optimize gfx"); ints exact in the float buffer
+            Position _pp = getPosition(iTime);
+            O = (px == 136) ? vec4(float(_pp.songPos), float(_pp.pattern), float(_pp.row), _pp.tick)
+                            : vec4(_pp.rowTime, 0.0, 0.0, 1.0);   // (the json's Position has no .speed)
 #if !NO_SCOPE
         }} else if (px >= 100 && px < 100 + 9) {{   // ⚠ state zone px>=100: solo flags span px 16..16+NCH (IT NCH can be 64 -> up to px 79)
             // ⚡ per-arch VU level for viz 25's lamp meters — computed ONCE per
@@ -26788,6 +27004,38 @@ void mainImage(out vec4 O, vec2 C) {{
                 _lvl = max(_lvl, _s * exp(-float(_aa) * 0.45));
             }}
             O = vec4(clamp(_lvl * 2.7, 0.0, 1.0), 0., 0., 1.);
+        }} else if (px >= 141 && px < 141 + 9) {{
+            // L / R RMS meters per arch for viz 25's lamps (user 12-20: "VU meters not hooked up at all", "wire VU meters from
+            // oscilloscope", "save RMS L and RMS R"): arch k reads the level ring (px 160 + age) k*18 frames back, 4 age taps
+            // with falling-peak decay = the down-the-road cascade. px 100..108 above (mono, mostly clamped at 1) stay for the rest.
+            int _k = px - 141;
+            vec4 _lvl = vec4(0.0);   // .rg = L / R level, .ba = L / R overshoot (px 140's .ba, user 12-20)
+            for (int _aa = 0; _aa < 4; ++_aa) {{
+                int _age = min(_k * 18 + _aa * 5, max(min(159, int(iResolution.x) - 161), 0));   // a canvas under 320 px keeps a shorter ring
+                _lvl = max(_lvl, texelFetch(iChannel0, ivec2(160 + _age, 2), 0) * exp(-float(_aa) * 0.45));
+            }}
+            O = clamp(_lvl, 0.0, 1.0);
+        }} else if (px == 140) {{
+            // L / R level of the scope's newest 40 ms (row WAVE_BASE .rg spans 0.5 s), the same math as the --shadertoy json's
+            // Buffer D meter (user 12-20): Surrealizer's meter scale (RMS x 2.1 x 1.25 x 1.25 = 3.28), accumulated on this
+            // texel's own last value: Surrealizer's meter 1:1, instant rise, linear fall 1.5 / s
+            vec2 _acc = vec2(0.0);
+            float _x1 = iResolution.x - 1.0, _w = iResolution.x * (0.040 / 0.5);
+            for (int _i = 0; _i < 32; ++_i) {{
+                vec2 _v = texelFetch(iChannel0, ivec2(int(_x1 - _w * (float(_i) + 0.5) / 32.0), WAVE_BASE), 0).rg;
+                _acc += _v * _v;
+            }}
+            vec2 _raw = 3.28 * sqrt(_acc / 32.0);
+            vec2 _tgt = clamp(_raw, 0.0, 1.0);
+            vec4 _pv  = texelFetch(iChannel0, ivec2(140, 2), 0);
+            vec2 _prv = _pv.rg;
+            float _dt = clamp(iTimeDelta, 0.0, 0.1);
+            // .ba = how far the level OVERSHOOTS full scale (1.0 = the --shadertoy json's VU_HOT_AT), same ballistics: viz 25 turns
+            // it into extra brightness of the centre LEDs (user 12-20: "whatever amount vu meters overshoot convert to brightness")
+            O = vec4(clamp(max(_prv - 1.5 * _dt, _tgt), 0.0, 1.0), clamp(max(_pv.ba - 1.5 * _dt, _raw - 1.0), 0.0, 1.0));
+        }} else if (px >= 160 && px < 160 + 160) {{
+            // the level ring: px 160 = last frame's px 140, px 160 + a = a frames older; shifts one texel a frame
+            O = texelFetch(iChannel0, ivec2(px == 160 ? 140 : px - 1, 2), 0);
 #endif
         }} else if (px >= 120 && px < 129) {{
             // ⭐ SHADERTOY CAMERA (Keyboard + iMouse; html player uses real JS
@@ -27052,6 +27300,33 @@ void mainImage(out vec4 O, vec2 C) {{
             if (_newClick && _inHdr && _hitCh == _solCh) _solo = 1.0 - _prevSolo;  // toggle
             O = vec4(_solo, 0., 0., 1.);
         }}
+
+    }} else if (py == 67 && px < 144) {{
+        // ── Row 67 px k*16 + j: viz 25's gantry lamp cells (Surrealizer's Overdrive, user 12-20) ──
+        // The app lights cell j of gantry k from ONE bin, mix(2, 180, (j/15)^1.6), k*18 frames back. This scope is
+        // a few synth note lines, so single bins miss them and the cells sat at 0 ("they are too stuck now on 0").
+        // Each cell takes the LOUDEST bin of its band [bin(j), bin(j+1)), x LED_SENS ("make them more sensitive"),
+        // then the app's own ^2 curve. A lit cell then holds and falls like Surrealizer's meter ("see they stay
+        // mostly off": the bands only flash for a frame or two). Free row: HIST ends at 66, row 68 = the note
+        // texel, WAVE starts at 70.
+        const float LED_SENS = 12.00;  // gain before the ^2 curve: higher = more sensitive (user 12-20 "more sensitivity")
+        const float LED_FALL = 1.0;    // per second: lit cells fall linearly; lower = longer glow (Surrealizer's meter: 1.5)
+        int _lk = px / 16, _lj = px - _lk * 16;
+        float _lb0 = mix(2.0, 180.0, pow(float(_lj) / 15.0, 1.6));
+        float _lb1 = mix(2.0, 180.0, pow(float(_lj + 1) / 15.0, 1.6));
+        int _lag = min(_lk * 18 + 1, SPEC_ROWS - 1);   // +1: this pass reads its own LAST frame; ring = 128 frames (the app clamps to 127 too)
+        int _lrr = (iFrame - _lag) - SPEC_ROWS * ((iFrame - _lag) / SPEC_ROWS);
+        if (_lrr < 0) _lrr += SPEC_ROWS;
+        float _lm = 0.0;
+        for (int _li = 0; _li < 24; ++_li) {{
+            int _lb = int(_lb0) + _li;
+            if (_lb >= max(int(_lb1), int(_lb0) + 1) || _lb >= FFT_N / 2) break;
+            _lm = max(_lm, texelFetch(iChannel0, ivec2(_lb, SPEC_BASE + _lrr), 0).r);
+        }}
+        float _lv = LED_SENS * _lm;
+        float _lx = clamp(max(_lv * _lv - 0.008, 0.0) * 3.5, 0.0, 1.0);   // level *= level: the ^2 response
+        float _lp = texelFetch(iChannel0, ivec2(px, 67), 0).r;           // this cell, last frame
+        O = vec4(max(_lp - LED_FALL * clamp(iTimeDelta, 0.0, 0.1), _lx), 0.0, 0.0, 1.0);   // instant rise, linear fall
 
     }} else if (py >= HIST_BASE && py < HIST_BASE + HIST_ROWS && px < NUM_CHANNELS) {{
 #if !NO_SCOPE
@@ -31214,7 +31489,7 @@ def main():
         pass
     parser = argparse.ArgumentParser(
         prog='mod_player.py',
-        description='SYMMOD/IT/XM/S3M/MED/STM/MTM/MOD → HTML player + ShaderToy GLSL (+ optional PNG samples).',
+        description='SymMOD/MED/IT/MPTM/XM/S3M/STM/MTM/MOD/M15/NST/WOW → HTML player + ShaderToy GLSL (+ optional PNG samples).',
         formatter_class=_ArgFmt,
         epilog=(
             "Examples:\n"
@@ -31224,7 +31499,10 @@ def main():
             "  python3 mod_player.py SONG.S3M --no-dsp --bitrate hi\n\n"
             "  # Audition only order positions 35-36 (speed carried over from earlier):\n"
             "  python3 mod_player.py SONG.S3M --positions 35-36 --no-dsp\n\n"
-            "Input formats: .symmod  .med  .stm  .mtm  .it  .xm  .s3m  .mod\n"
+            "Input formats: .symmod  .med (.mmd0-.mmd3 .mmdc)  .it  .mptm  .xm  .s3m\n"
+            "               .stm  .mtm  .mod  .m15  .nst  .wow\n"
+            "               (.symmod .med .stm .mtm: converted to SONG.it next to the song first;\n"
+            "                .m15 .wow: to a standard MOD next to the song first; .mptm reads as IT)\n"
             "Outputs:       SONG_player.html, SONG_shadertoy_{common,sound,bufferA,image}.glsl,\n"
             "               SONG_shadertoy.json (one-click ShaderToy import)\n"))
     # Friendlier argparse errors: on a bad/missing argument, print a short
@@ -31237,7 +31515,7 @@ def main():
             "  Full help: python3 mod_player.py --help\n\n")
         sys.exit(2)
     parser.error = _friendly_argerror
-    parser.add_argument('modfile', help='.symmod / .med / .stm / .mtm / .it / .xm / .s3m / .mod file to play')
+    parser.add_argument('modfile', help='.symmod / .med (.mmd0-.mmd3 / .mmdc) / .it / .mptm / .xm / .s3m / .stm / .mtm / .mod / .m15 / .nst / .wow file to play')
     parser.add_argument('--bamboo-verb', '--bamboo', dest='bamboo_verb', action='store_true',
                         default=False,
                         help="Use the TDM 'Bamboo' stochastic reverb (16 hash-jittered taps, "
@@ -31315,7 +31593,7 @@ def main():
                              'in the json and in the html player. Implies --glsl (44100 Hz, tabs + json). ONE '
                              'bundle, never parts. Default recipe and viz as usual, except --upsample 2 and '
                              '--vec-dim 2 (they double the in-shader data); the pattern engine plays it. '
-                             'shadertoy.com plays the first 180 s.')
+                             'shadertoy.com plays the whole song (--cap-180: the first 180 s).')
     parser.add_argument('--auto-center', dest='auto_center', action='store_true', default=False,
                         help='Auto-detect sustained LOOPED instruments (strings/pads/chords — loop '
                              'length >= 1024 frames) and pan them dead center, like a real mix places '
@@ -31328,7 +31606,7 @@ def main():
                         help='Strip junk above each sample\'s true content band (detected spectrally) — '
                              'kills the harsh top-end noise of low-rate-native samples (measured +11 dB '
                              'excess vs VLC). Full-band samples pass untouched.')
-    parser.add_argument('--modal-it', dest='modal_it', action='store_true', help='--modal: also attempt IT (and SymMOD->IT) builds (experimental: the IT Sound path is not verified)')
+    parser.add_argument('--modal-it', dest='modal_it', action='store_true', help='--modal: also attempt IT builds: IT / MPTM, and SymMOD / MED / STM / MTM (converted to IT) (experimental: the IT Sound path is not verified)')
     parser.add_argument('--ivec4-tables', dest='ivec4_tables', action='store_true',
                         help='keep every data table a plain const ivec4 array (512-row pieces): no scalar literal chunks, no switch (user 12-18)')
     parser.add_argument('--gain', dest='gain_db', type=float, default=0.0, metavar='DB', help='master drive in dBapplied INTO the 0.85 soft knee before FAT (ShaderToy/--glsl builds; louder without hard clipping; the html players level with their own maximizer)')
@@ -31515,7 +31793,7 @@ def main():
                 "invalid choice: %r (choose from [0..40], 0=sun rays backdrop)" % v)
         return iv
     parser.add_argument('--viz', type=_viz_arg, default=None, metavar='[0..40]',
-                        help='Image-tab visualizer (choose from [0..24]; run --viz with no number to list these). Default:\n'
+                        help='Image-tab visualizer (choose from [0..40]; run --viz with no number to list these). Default:\n'
                              '0 for non-PNG (embedded) builds, 6 for --png builds.\n'
                              '  0 = Sun Rays          (cabbibo-style — warm/cool god-ray corona)  ← non-PNG default\n'
                              '  1 = Reactive 001     (PAEz fork — SDF circles + cosmic web)\n'
@@ -31866,17 +32144,7 @@ def main():
                              'compile, but raw 8-bit samples (no RVQ) so quality differs. ShaderToy setup: '
                              'Image/Common iChannel0 = SONG_player_data.png via the Unofficial Plugin '
                              '"Custom Textures".')
-    parser.add_argument('--export-midi', dest='export_midi', nargs='?', const='',
-                        default=None, metavar='OUT.mid',
-                        help='Export the module to a Standard MIDI File (MOD/S3M/XM/IT → .mid) and '
-                             'exit — no GLSL build. Optional output path (default: <module>.mid). '
-                             'Reuses the mikit_engine playback (same notes the GLSL exporter voices). '
-                             'Sample/instrument names are auto-mapped to GM programs; percussion-named '
-                             'samples (kick/snare/hat/…) go to a Drums track on MIDI ch 10 with GM keys; '
-                             'per-note volume envelopes/slides are written as CC11 Expression. Still a '
-                             'lossy score export: pitch effects (vibrato/portamento/arpeggio) flatten to '
-                             'the note-on pitch, and credit-text sample names (common in MODs) default '
-                             'to Grand Piano. One MIDI track per tracker channel + one Drums track.')
+    # v2.1: no --export-midi (user 12-20: "midi is not part of MOD2GLSL"; mod2midi.py is not shipped)
     parser.add_argument('--lut', dest='lut', action='store_true', default=False,
                         help='EXPERIMENTAL: replace the O(128) backward trigger SCAN in the Sound '
                              'tab with an O(log) binary search into a precomputed per-channel '
@@ -32101,8 +32369,8 @@ def main():
     # exactly the intended reading. sys.argv itself is reordered so the later
     # `'--x' in sys.argv` checks and the NNA template-subprocess respawn see the
     # same canonical form.
-    _MOD_EXTS = ('.mod', '.s3m', '.xm', '.it', '.symmod', '.stm', '.mtm',
-                 '.m15', '.nst', '.wow', '.med', '.mmd0', '.mmd1', '.mmd2', '.mmd3', '.mmdc')
+    _MOD_EXTS = ('.symmod', '.med', '.mmd0', '.mmd1', '.mmd2', '.mmd3', '.mmdc', '.it', '.mptm',
+                 '.xm', '.s3m', '.stm', '.mtm', '.mod', '.m15', '.nst', '.wow')   # every format (v2.1)
     _MED_PREFIX = ('med.', 'mmd0.', 'mmd1.', 'mmd2.', 'mmd3.')      # Amiga-style MED.Song
     _mf_idx = [i for i, a in enumerate(sys.argv[1:], 1)
                if not a.startswith('-')
@@ -32219,7 +32487,7 @@ def main():
         MODAL['legato'] = True
     _PRE_FAT_GAIN_DB[0] = float(getattr(args, 'gain_db', 0.0) or 0.0)
     if getattr(args, 'shadertoy_only', False) and not any(a == '--gain' or a.startswith('--gain=') for a in sys.argv):
-        _PRE_FAT_GAIN_DB[0] = 3.7   # --shadertoy: the site plays Sound raw (no page maximizer): +3.7 dB into the FAT knee (user 12-19 "another .7 db"; was +3, +5)
+        _PRE_FAT_GAIN_DB[0] = 0.0   # --shadertoy: PRE_FAT_GAIN 1.0 into the FAT knee (user 12-20 after json tests of 1.55, 1.5, 1.3: "PRE_FAT_GAIN = 1.0 ... better cleaner out"); was +3.7 = 1.5311 (12-19), +3, +5
     DECIM_CFG['auto']   = bool(getattr(args, 'auto_decimate', False))
     DECIM_CFG['list']   = str(getattr(args, 'decimate', '') or '')
     DECIM_CFG['drop']   = bool(getattr(args, 'drop_unused', False))
@@ -32260,9 +32528,11 @@ def main():
     if args._chan_pan_map:
         print(f"   🎚️  --pan: {', '.join(f'ch {k+1}→{v}' for k, v in sorted(args._chan_pan_map.items()))} (32=center)")
 
-    # ── No-extension convenience: `mod_player.py NAME` with no .it/.xm/.s3m/.mod
-    # extension → scan for all four types and build each one that exists.
-    _KNOWN_EXTS = ('.it', '.xm', '.s3m', '.mod')
+    # ── No-extension convenience: `mod_player.py NAME` with no module extension
+    # → scan for every format this player reads and build each one that exists
+    # (an .it that fmt2it.py converted from one of them is left out: its source is built).
+    _KNOWN_EXTS = ('.it', '.xm', '.s3m', '.mod', '.symmod', '.med', '.mmd0', '.mmd1', '.mmd2', '.mmd3',
+                   '.mmdc', '.mptm', '.stm', '.mtm', '.m15', '.nst', '.wow')   # v2.1: every format
     if not args.modfile.lower().endswith(_KNOWN_EXTS):
         _scan = []; _seen_inodes = set()
         for _ext in _KNOWN_EXTS:
@@ -32274,6 +32544,14 @@ def main():
                 _key = (_st.st_dev, _st.st_ino)   # dedupe case-variants on case-insensitive FS
                 if _key not in _seen_inodes:
                     _seen_inodes.add(_key); _scan.append(_cand)
+        if len(_scan) > 1:                                  # SONG.it written by fmt2it.py beside its SONG.med etc.
+            def _f2it_made(_p):
+                try:
+                    with open(_p, 'rb') as _fh:
+                        return _fh.read(64)[60:64] == b'F2IT'
+                except OSError:
+                    return False
+            _scan = [_c for _c in _scan if not _f2it_made(_c)] or _scan
         if len(_scan) == 1:
             print(f"   🔎 No extension given — building {_scan[0]}")
             args.modfile = _scan[0]
@@ -32343,6 +32621,32 @@ def main():
                      f"`python fmt2it.py {args.modfile}` by hand to see why.")
         args.modfile = _ff_out
         _SRC_FMT[0] = _ff_fmt       # the ORIGINAL format for the title
+    else:
+        # ── 15-instrument Soundtracker / Mod's Grave → a standard MOD (fmt2it.py, v2.1 2026-12-20) ──
+        # mod_player's MOD readers take 31 instruments behind a channel tag: a 15-instrument module (.m15, or a
+        # .mod without a tag) crashed them, a Mod's Grave .wow (8 channels behind M.K.) played as 4 channels.
+        # Its standard MOD goes next to the song: SONG.mod, or SONG_m15.mod / SONG_wow.mod when the song is a
+        # .mod itself or a SONG.mod with other content is there.
+        _mv = None
+        try:
+            _f2i_dir = os.path.dirname(os.path.abspath(__file__))
+            if _f2i_dir not in sys.path:
+                sys.path.insert(0, _f2i_dir)
+            import fmt2it as _f2i
+            with open(args.modfile, 'rb') as _ffm:
+                _mvb = _ffm.read()
+            _mv = _f2i.mod_variant(_mvb, args.modfile)
+        except ImportError as _e:
+            print(f"   ⚠ fmt2it.py not loaded ({_e}): 15-instrument / .wow modules are not converted")
+        if _mv:
+            _mv_out = _f2i.mod_out_path(args.modfile, _mv, _mvb)
+            print(f"🎼  {_f2i.MOD_VARIANT_NAMES[_mv]} detected → standard MOD (fmt2it.py) → {_mv_out}")
+            try:
+                _f2i.normalize_mod(args.modfile, _mv_out)
+            except (ValueError, OSError) as _e:
+                sys.exit(f"   ✗ {_mv} conversion failed: {_e}")
+            args.modfile = _mv_out
+            _SRC_FMT[0] = 'WOW' if _mv == 'WOW' else 'M15'   # the ORIGINAL format for the title
 
     # ── MIX RATE: one source of truth for every consumer (mixrate.py) ─────────
     # TARGET DECIDES THE RATE. ShaderToy renders its Sound tab at a FIXED
@@ -32531,20 +32835,6 @@ def main():
     _FX_MODE[0] = {'off': 0, 'maxi': 1, 'soundfield': 2, 'binaural': 2}.get(getattr(args, 'fx_mode_name', None) or 'maxi', 1)
     _FX_BIN[0] = 1 if getattr(args, 'fx_mode_name', None) == 'binaural' else 0   # --fx binaural: the page's BIN_DEFAULT (2026-12-17)
     _MIDS_DB[0] = float(getattr(args, 'mids_db', None) or 0.0)
-
-    # ── MIDI export (--export-midi): dump the module's notes to a Standard MIDI
-    # File and exit BEFORE any GLSL build. Reuses the mikit_engine playback (the
-    # same VoiceSegments the GLSL/segment exporter voices) via mod2midi.
-    if getattr(args, 'export_midi', None) is not None:
-        import mod2midi as _m2m
-        _mid_out = args.export_midi or (os.path.splitext(args.modfile)[0] + '.mid')
-        print(f"🎼  MIDI export: {args.modfile} → {_mid_out}")
-        try:
-            _m2m.export_midi(args.modfile, _mid_out)
-        except Exception as _mid_err:
-            print(f"   ✗ MIDI export failed: {_mid_err}")
-            sys.exit(1)
-        return
 
     # --viz default depends on the data path: non-PNG (embedded) builds — the
     # GPU-constrained shadertoy.com publish target — default to viz 0 (the
@@ -32915,8 +33205,11 @@ def main():
     # --shadertoy: 3D stays on through the auto DSP-off default (user 12-18: "enable 3D by default"); --no-dsp / --no-surround drop it
     if getattr(args, 'shadertoy_only', False) and not any(_x in _USER_ARGV for _x in ('--no-dsp', '--no-surround')):
         args._compat_no_surround = False
-    # --shadertoy PhatBass stays OFF, as in vc13 (user 12-19: "what was used in vc13? use that same but enable 3D
-    # Surround"); the json keeps its block + switch at 0, --phatbass turns it on
+    # --shadertoy PhatBass ON (user 12-20: "I actually enabled ENABLE_PHATBASS to 1 it sounds good w/ it"; OFF as in vc13 from
+    # 12-19); --no-phatbass, --xbass (sets phatbass False) and --no-dsp keep it off
+    if getattr(args, 'shadertoy_only', False) and not any(_x in _USER_ARGV for _x in ('--no-dsp', '--no-phatbass')) \
+            and not getattr(args, 'xbass', None):
+        args._compat_no_phatbass = False
     args._compat_fft_n       = args.fft_n
     # _compat_extra_pragmas is set in state directly (no user-facing knob).
 
@@ -33249,7 +33542,7 @@ def main():
         raise ValueError(
             f"Unknown module format for {args.modfile!r}: signature check failed and "
             f"file extension is not in the recognized set "
-            f"(.mod / .s3m / .xm / .it / .symmod / .med / .stm / .mtm / .m15 / .nst / .wow). "
+            f"(.symmod / .med (.mmd0-.mmd3 / .mmdc) / .it / .mptm / .xm / .s3m / .stm / .mtm / .mod / .m15 / .nst / .wow). "
             f"If this really is a tracker module, rename it with the correct extension "
             f"or report the file so we can add a signature for it."
         )
@@ -35986,15 +36279,19 @@ Generated by MOD2GLSL
                 # glsl_state_dump.py / sound_exec.py inject it themselves.
                 _ct = _ct.replace(
                     "GLSL (The Last) MOD Player v1.42 (c) 2026 Orblivius",
-                    "GLSL (The Last) MOD Player v2.0 (c) 2026 Orblivius", 1)
+                    "GLSL (The Last) MOD Player v2.1 (c) 2026 Orblivius", 1)
                 # Banner: the embedded vq_encoder_v2 blob still emits the old
                 # "4+ Tracks support, S3M/MOD loader …" feature line on ONE line.
                 # Bring it in line with the rest of the source (32 Tracks / full
                 # loader list) AND wrap it so it doesn't cross the comment border.
                 _ct = _ct.replace(
                     "4+ Tracks support, S3M/MOD loader, 3D Surround, PhatBass, Comb Reverb, FAT, RVQ sample compression, configurable resampler",
-                    "32 Tracks support, SymMOD/IT(+NNA)/XM/S3M/MOD loader, 3D Surround, PhatBass,\n   Comb Reverb, FAT, RVQ sample compression, configurable resampler", 1)
+                    "32 Tracks support, SymMOD/MED/IT(+NNA)/MPTM/XM/S3M/STM/MTM/MOD/M15/NST/WOW\n   loader, 3D Surround, PhatBass, Comb Reverb, FAT, RVQ sample compression,\n   configurable resampler", 1)
                 _ct = _ct.replace("   COMMON TAB\n", f"   COMMON TAB\n   Visualizer: {_vname}\n", 1)
+                if '#define GAIN_ADJ' not in _ct:   # user 12-20: the Sound volume knob, right below the credits block at the top of Common
+                    _gadj = '#define GAIN_ADJ   1.0   // Sound volume: scales MASTER_GAIN (0.9226 = -0.7 dB, 1.0839 = +0.7 dB)'
+                    _ce = _ct.find('*/') if _ct.lstrip().startswith('/*') else -1
+                    _ct = (_ct[:_ce + 2] + '\n\n' + _gadj + _ct[_ce + 2:]) if _ce >= 0 else (_gadj + '\n\n' + _ct)
 
                 # Inject visualizer note-synth helpers (waveType[] + _synthWave).
                 # The VQ encoder doesn't know about Image/Buffer A's synth path,
@@ -36251,9 +36548,9 @@ Generated by MOD2GLSL
                         f'const bool  enablePhatBass     = {_pb_val};\n'
                         f'const bool  enableVelvetReverb = {_vel_val};\n'
                         'const bool  enableCombReverb   = false;\n'   # OFF, period (both PNG + non-PNG)
-                        'const float MASTER_GAIN = %.4f;   // 1.5 anchored at 4ch, OpenMPT PreAmpTable scaled for %d channels\n'
-                        'const float PRE_FAT_GAIN = %.4f;   // --gain: drive into the 0.85 FAT soft knee' % (_master_gain_for(8 if int(getattr(mod,'num_channels',4) or 4) > 16 else getattr(mod,'num_channels',4)) * (1.4125 if getattr(args, 'shadertoy_only', False) else 1.0), int(getattr(mod,'num_channels',4) or 4), 10.0 ** (_PRE_FAT_GAIN_DB[0] / 20.0)), 1
-                    )   # --shadertoy: MASTER_GAIN +3 dB, the site plays the Sound tab raw (no page FX; user 12-18)
+                        'const float MASTER_GAIN = %.4f * GAIN_ADJ;   // 1.5 anchored at 4ch, OpenMPT PreAmpTable scaled for %d channels (GAIN_ADJ: top of Common)\n'
+                        'const float PRE_FAT_GAIN = %.4f;   // --gain: drive into the 0.85 FAT soft knee' % (_master_gain_for(8 if int(getattr(mod,'num_channels',4) or 4) > 16 else getattr(mod,'num_channels',4)), int(getattr(mod,'num_channels',4) or 4), 10.0 ** (_PRE_FAT_GAIN_DB[0] / 20.0)), 1
+                    )   # MASTER_GAIN = the page builds' (1.5 at 4ch): --shadertoy's +3 dB of 12-18 (2.1188 at 4ch) is out (user 12-20); GAIN_ADJ scales it
                 if _no_fat:
                     _ct = _ct.replace(
                         'const bool  enableFAT     = true;',
@@ -36261,7 +36558,7 @@ Generated by MOD2GLSL
                     )
                 if getattr(args, 'shadertoy_only', False):   # --shadertoy: FAT4X on at full blend (user 12-18)
                     _ct = _ct.replace('const bool  enableFAT     = false;', 'const bool  enableFAT     = true;', 1)
-                    _ct += '\n#define FAT4X_MIX 1.0   // --shadertoy: FAT4X full (user 12-18)\n'
+                    _ct += '\n#define FAT4X_MIX 0.5   // --shadertoy: FAT4X half (user 12-20 "FAT w/ 0.5 like before"; 1.0 = full since 12-18)\n'
                 # --surround (3D surround) is honored again now that its channel
                 # loop (~line 4046) is DE-UNROLLED. That loop was the lone un-de-
                 # unrolled one, so ANGLE unrolled it into ~2N inlined getChannelOutput
@@ -41006,6 +41303,10 @@ Generated by MOD2GLSL
                                                  bands=max(1, int(getattr(args, 'noskip_bands', 2) or 1)), maxw=_ns_maxw,
                                                  div_fast=_ns_div, div_slow=_ns_div - 1, log=lambda m: None)
                     if _neon_nomip.apply(_shader_st, log=lambda m: None): _ns_notes.append('viz 31: bloom pyramid in Buffer B, no per-frame mipmaps')
+                    try:   # user 12-20 on viz 25: the band tear + the sluggish picture
+                        _ns_notes += _st_noskip_fixes(_shader_st, float(_ns_maxw or 820), scene_split=(getattr(args, 'viz', None) == 25))
+                    except Exception as _nf_e:
+                        _ns_notes.append(f'12-20 fixes not applied ({_nf_e})')
                     print("   \U0001f3a7 no-skip json: " + "; ".join(_ns_notes) + "  (--no-noskip to keep the plain layout)")
                 except Exception as _ns_e:
                     _shader_st = _shader

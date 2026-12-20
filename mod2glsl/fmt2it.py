@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """fmt2it.py: MED / OctaMED (MMD0 MMDC MMD1 MMD2 MMD3), STM and MTM modules -> IT for mod_player
-(the role symmod2it.py has for SymMOD).
+(the role symmod2it.py has for SymMOD); 15-instrument Soundtracker and Mod's Grave modules -> a standard MOD (v2.1).
 
     python fmt2it.py SONG.med|SONG.stm|SONG.mtm [OUT.it]      (OUT: SONG without its extension + .it)
+    python fmt2it.py SONG.m15|SONG.wow|SONG.mod [OUT.mod]     (OUT: SONG.mod, or SONG_m15.mod / SONG_wow.mod beside a .mod)
 
 A port of the Surrealizer app's loaders (mikIT mod_loaders.h, libxmp's rules). The app's engine has
 format rules mod_player's IT reader does not know; these become the nearest standard IT:
@@ -1234,6 +1235,250 @@ def detect(b):
 LOADERS = {'MED': load_med, 'STM': load_stm, 'MTM': load_mtm}
 
 
+# ── MOD variants -> a standard MOD (v2.1, 2026-12-20) ────────────────────────────────────────────────────────────────
+# mod_player's MOD readers take 31-instrument modules with a channel tag at offset 1080 and count the patterns over
+# the song's own orders. Two variants they misread become standard MODs, every note and sample byte kept:
+#   M15 / UST  15-instrument Soundtracker / Ultimate Soundtracker (no tag): a 31-instrument M.K. module; Ultimate
+#              Soundtracker's effects (1 = arpeggio, 2 = pitch bend) as ProTracker's 0 / 1 / 2, its repeat points
+#              (bytes) as words; sample numbers past 15 cleared
+#   WOW        Mod's Grave (8-channel patterns behind an M.K. tag, told by the file size): an 8CHN module
+# Both get only the patterns their orders play, the orders past the song length cleared, and sample lengths cut to
+# the bytes the file holds. Rules from the app's mod_loaders.h: m15_test (mikmod's M15_Test), load_mod's repeat points
+# and pattern count; the Mod's Grave size rule is libxmp's / OpenMPT's.
+
+MOD_VARIANT_NAMES = {'M15': '15-instrument Soundtracker', 'UST': 'Ultimate Soundtracker (15-instrument)',
+                     'WOW': "Mod's Grave (.wow)"}
+
+
+def mod_tag_channels(t):
+    """channels a MOD tag at offset 1080 gives (the app's mod_sig_channels); 0 = no tag"""
+    if t in (b'M.K.', b'M!K!', b'M&K!', b'N.T.', b'FLT4'):
+        return 4
+    if t in (b'FLT8', b'CD81', b'OKTA', b'OCTA'):
+        return 8
+    if len(t) != 4:
+        return 0
+    if 0x31 <= t[0] <= 0x39 and t[1:] == b'CHN':
+        return t[0] - 0x30
+    if 0x30 <= t[0] <= 0x39 and 0x30 <= t[1] <= 0x39 and t[2:] in (b'CH', b'CN'):
+        n = (t[0] - 0x30) * 10 + t[1] - 0x30
+        return n if 1 <= n <= 32 else 0
+    if t[:3] == b'TDZ' and 0x31 <= t[3] <= 0x39:
+        return t[3] - 0x30
+    return 0
+
+
+def m15_test(b):
+    """mikmod's M15_Test heuristics, as the app has them: (a 15-instrument module?, Ultimate Soundtracker?)"""
+    if len(b) < 600:
+        return False, False
+    songlen, magic1 = b[470], b[471]
+    if magic1 > 127 or not songlen or songlen > magic1:
+        return False, False
+    ust = False
+    for t in range(15):
+        h = b[20 + 30 * t:50 + 30 * t]
+        if h[24] or h[25] > 64:
+            return False, False
+        c0 = h[0]
+        if c0 == 0x73:                                       # 's'
+            if h[:3] != b'st-':
+                ust = True
+        elif c0 < 0x30 or c0 > 0x39:
+            ust = True
+        ln, rp, rl = _u16be(h, 22), _u16be(h, 26), _u16be(h, 28)
+        if ln > 4999:
+            ust = False
+            if ln > 32768:
+                return False, False
+        if not ust:
+            return True, False
+        if rp + rl > ln + 10:
+            return True, True
+    return True, ust
+
+
+def _fit_samples(b, heads, start):
+    """sample headers (name, length, finetune, volume, repeat point, repeat length; bytes) -> header bytes + data,
+    lengths cut to what the file holds, loops as the app reads them (a repeat point in bytes, a loop past the end)"""
+    n = len(b)
+    hdr, data, off = bytearray(), bytearray(), start
+    for name, ln, ft, vol, rp, rl in heads:
+        have = max(0, min(ln, n - off)) & ~1
+        data += b[off:off + have]
+        off += ln
+        loop = False
+        if rl > 2 and have:
+            if rp + rl > have and rp // 2 + rl <= have:
+                rp //= 2
+            if rp >= have:
+                rl = 0
+            elif rp + rl > have:
+                rl = have - rp
+            loop = rl > 2
+        rpw, rlw = (rp // 2, rl // 2) if loop else (0, 1)
+        hdr += name + struct.pack('>HBBHH', have // 2, ft, vol, rpw, rlw)
+    return hdr, data
+
+
+def _song_orders(b, pos):
+    songlen = max(1, min(128, b[pos]))
+    ords = [o for o in b[pos + 2:pos + 2 + songlen] if o < 128] or [0]
+    return ords, list(b[pos + 2:pos + 130])
+
+
+def _pattern_bytes(b, start, npat, size):
+    p = bytearray(b[start:start + npat * size])
+    return p + bytes(npat * size - len(p))                  # a short last pattern padded with empty rows
+
+
+def m15_to_mod(b, ust):
+    n = len(b)
+    ords, table = _song_orders(b, 470)
+    heads = []
+    for i in range(15):
+        h = b[20 + 30 * i:50 + 30 * i]
+        heads.append((bytes(h[:22]), _u16be(h, 22) * 2, h[24] & 0x0F, min(64, h[25]),
+                      _u16be(h, 26) * (1 if ust else 2), _u16be(h, 28) * 2))
+    file_pats = max([o for o in table if o < 128] or [0]) + 1
+    if 600 + file_pats * 1024 + sum(h[1] for h in heads) > n + 1024:   # garbage past the song length (the app)
+        file_pats = max(ords) + 1
+    if 600 + file_pats * 1024 > n:
+        raise ValueError('15-instrument module shorter than its patterns')
+    pats = _pattern_bytes(b, 600, max(ords) + 1, 1024)
+    n_ust = 0
+    for o in range(0, len(pats), 4):
+        if (pats[o] & 0xF0) | (pats[o + 2] >> 4) > 15:              # no sample 16+ in a 15-instrument module
+            pats[o] &= 0x0F
+            pats[o + 2] &= 0x0F
+        if ust:
+            eff, par = pats[o + 2] & 0x0F, pats[o + 3]
+            if eff in (0, 3):
+                neff, npar = 0, 0
+            elif eff == 1:
+                neff, npar = 0, par
+            elif eff == 2:
+                if par & 0x0F:
+                    neff, npar = 1, par & 0x0F
+                elif par >> 4:
+                    neff, npar = 2, par >> 4
+                else:
+                    neff, npar = 0, 0
+            else:
+                neff, npar = eff, par
+            if (neff, npar) != (eff, par):
+                n_ust += 1
+                pats[o + 2] = (pats[o + 2] & 0xF0) | neff
+                pats[o + 3] = npar
+    hdr, data = _fit_samples(b, heads, 600 + file_pats * 1024)
+    empty = bytes(22) + struct.pack('>HBBHH', 0, 0, 0, 0, 1)
+    out = bytearray(b[:20]) + hdr + empty * 16 + bytes((len(ords), 0x7F)) + bytes(ords) + bytes(128 - len(ords))
+    out += b'M.K.' + pats + data
+    notes = [f'{len(ords)} orders, {max(ords) + 1} patterns, 15 instruments (16 empty ones added)']
+    if ust:
+        notes.append(f'{n_ust} Ultimate Soundtracker effects as ProTracker ones; repeat points in bytes -> words')
+    return bytes(out), notes
+
+
+def _mk_layout(b):
+    """an M.K. module's layout by its size: (4 or 8 channels, the pattern count that fits it exactly), or (0, count)
+    when neither fits; the whole order table's count is tried first (libxmp), then the song's"""
+    ords, table = _song_orders(b, 950)
+    smp = sum(_u16be(b, 42 + 30 * i) * 2 for i in range(31))
+    counts = sorted({max([o for o in table if o < 128] or [0]) + 1, max(ords) + 1}, reverse=True)
+    for ch in (4, 8):
+        for k in counts:
+            if 1084 + k * 256 * ch + smp == len(b):
+                return ch, k
+    return 0, counts[0]
+
+
+def _wow_signs(b):
+    """what OpenMPT also asks of a Mod's Grave file (a 669 conversion): restart byte 0, every sample at volume 64,
+    finetune 0 (measured with openmpt123 --info, 12-20)"""
+    if b[951]:
+        return False
+    return all(not _u16be(b, 42 + 30 * i) or (b[45 + 30 * i] == 64 and not b[44 + 30 * i] & 0x0F) for i in range(31))
+
+
+def wow_to_mod(b, file_pats):
+    ords, _table = _song_orders(b, 950)
+    heads = [(bytes(b[20 + 30 * i:42 + 30 * i]), _u16be(b, 42 + 30 * i) * 2, b[44 + 30 * i] & 0x0F,
+              min(64, b[45 + 30 * i]), _u16be(b, 46 + 30 * i) * 2, _u16be(b, 48 + 30 * i) * 2) for i in range(31)]
+    hdr, data = _fit_samples(b, heads, 1084 + file_pats * 2048)
+    out = bytearray(b[:20]) + hdr + bytes((len(ords), b[951])) + bytes(ords) + bytes(128 - len(ords))
+    out += b'8CHN' + _pattern_bytes(b, 1084, max(ords) + 1, 2048) + data
+    return bytes(out), [f'{len(ords)} orders, {max(ords) + 1} patterns, 8 channels (M.K. -> 8CHN)']
+
+
+def mod_variant(b, name=''):
+    """'M15' / 'UST' / 'WOW' for a module mod_player's MOD readers misread, else None. Mod's Grave: an M.K. module
+    whose size is the 8-channel one exactly, with OpenMPT's signs (_wow_signs) unless it is named .wow; a .wow whose
+    size fits neither layout is taken as 8 channels too"""
+    if len(b) < 600 or detect(b) or b[:4] in (b'IMPM', b'SymM') or b[:17] == b'Extended Module: ' \
+            or bytes(b[44:48]) == b'SCRM':
+        return None
+    low = os.path.basename(name).lower()
+    if len(b) >= 1084 and mod_tag_channels(bytes(b[1080:1084])):
+        if bytes(b[1080:1084]) == b'M.K.':
+            ch, _k = _mk_layout(b)
+            wow_name = low.endswith('.wow')
+            if (ch == 8 and (wow_name or _wow_signs(b))) or (ch == 0 and wow_name):
+                return 'WOW'
+        return None
+    if not (low.endswith(('.mod', '.m15', '.nst', '.wow')) or low.startswith(('mod.', 'm15.'))):
+        return None
+    ok, ust = m15_test(b)
+    return ('UST' if ust else 'M15') if ok else None
+
+
+def mod_variant_bytes(b, kind):
+    if kind == 'WOW':
+        ch, k = _mk_layout(b)
+        if ch != 8:                         # a .wow whose size fits no layout exactly: the order table's patterns
+            ords, _t = _song_orders(b, 950)
+            if 1084 + k * 2048 > len(b):
+                k = max(ords) + 1
+        return wow_to_mod(b, k)
+    return m15_to_mod(b, kind == 'UST')
+
+
+def mod_out_path(src, kind, b=None):
+    """SONG.mod beside the song; SONG_m15.mod / SONG_wow.mod when the song is a .mod itself or a SONG.mod with other
+    content is there"""
+    base, ext = os.path.splitext(src)
+    alt = f'{base}_{"wow" if kind == "WOW" else "m15"}.mod'
+    if ext.lower() == '.mod':
+        return alt
+    out = base + '.mod'
+    if os.path.exists(out):
+        if b is None:
+            with open(src, 'rb') as f:
+                b = f.read()
+        with open(out, 'rb') as f:
+            if f.read() != mod_variant_bytes(b, kind)[0]:
+                return alt
+    return out
+
+
+def normalize_mod(src, dst):
+    with open(src, 'rb') as f:
+        b = f.read()
+    kind = mod_variant(b, src)
+    if kind is None:
+        raise ValueError("not a 15-instrument or Mod's Grave module")
+    out, notes = mod_variant_bytes(b, kind)
+    if os.path.exists(dst):
+        with open(dst, 'rb') as f:
+            if f.read() != out:
+                raise ValueError(f'{dst} exists with other content: not overwritten')
+    else:
+        with open(dst, 'wb') as f:
+            f.write(out)
+    print(f"   {MOD_VARIANT_NAMES[kind]} -> MOD: {'; '.join(notes)} -> {os.path.basename(dst)}")
+    return kind
+
+
 def written_by_fmt2it(path):
     try:
         with open(path, 'rb') as f:
@@ -1268,6 +1513,20 @@ def main(argv):
         print(__doc__)
         return 2
     src = argv[1]
+    try:
+        with open(src, 'rb') as f:
+            b = f.read()
+    except OSError as e:
+        print(f"fmt2it: {src}: {e}", file=sys.stderr)
+        return 1
+    kind = None if detect(b) else mod_variant(b, src)          # 15-instrument / Mod's Grave -> a standard MOD
+    if kind:
+        try:
+            normalize_mod(src, argv[2] if len(argv) > 2 else mod_out_path(src, kind, b))
+        except (ValueError, struct.error, IndexError, OSError) as e:
+            print(f"fmt2it: {src}: {e}", file=sys.stderr)
+            return 1
+        return 0
     dst = argv[2] if len(argv) > 2 else os.path.splitext(src)[0] + '.it'
     if os.path.exists(dst) and not written_by_fmt2it(dst):
         print(f"fmt2it: {dst} exists and was not written by fmt2it: not overwritten", file=sys.stderr)
