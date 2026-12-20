@@ -20,7 +20,7 @@ $${\Large\color[RGB]{184,170,156}\textsf{and renders into standalone HTML page a
 $${\Large\color{lightgray}\textsf{w/ 5.1 and 7.1 Surround sound VBAP360 mixer}}$$
 $${\Large\color{dimgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
-<a href="https://www.paypal.com/ncp/payment/N3NBQH7E3C29N"><img src="donate_now.svg" alt="Donate Now" width="186" height="42"></a><br>
+<a href="https://www.paypal.com/ncp/payment/N3NBQH7E3C29N"><img src="[donate_now.svg](https://github.com/user-attachments/assets/babc8ed1-fb05-4028-b610-36479fb97c86)" alt="Donate Now" width="186" height="42"></a><br>
 <img src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg" alt="cards"><br>
 <sub>Powered by <img src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg" alt="paypal" height="14" align="middle"></sub>
 
