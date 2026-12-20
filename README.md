@@ -562,7 +562,9 @@ are in the package's `LICENSES/` folder.
 ### Contact
 
 👤 **Orblivius** &nbsp;&nbsp; <subband@gmail.com><br>
-<a href="https://www.paypal.com/ncp/payment/N3NBQH7E3C29N"><img src="https://github.com/user-attachments/assets/edd57a66-322f-405d-ab82-922c6897f238" alt="Donate Now" width="186" height="42"></a><br>
+
+Please support this tremendous effort that took many years to refine. Go to the top and 
+click on Donate Now button. Thank you!
 
 ### Links
 
