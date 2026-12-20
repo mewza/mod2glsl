@@ -1,8 +1,8 @@
 <div align="center">
 
-# $${\Huge\color{cyan}\textsf{🎵 MOD2GLSL v1.8}}$$
+# $${\Huge\color{cyan}\textsf{🎵 MOD2GLSL v2.0}}$$
 
-$${\Large\color{orange}\textsf{IT, XM, S3M, MOD Player for ShaderToy}}$$
+$${\Large\color{orange}\textsf{SymMOD, IT, XM, S3M, MTM, MOD Player for HTML and ShaderToy}}$$
 $${\Large\color{orange}\textsf{plus a standalone single page HTML player}}$$$${\small\color{lightgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 ## $${\color{deepskyblue}\textsf{🎬 Live demo}}$$
