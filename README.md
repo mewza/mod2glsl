@@ -11,7 +11,7 @@
 ![S3M](https://img.shields.io/badge/S3M-ScreamTracker3-1ca7c0?style=flat-square)
 
 $${\Large\color{orange}\textsf{SymMOD, IT, XM, S3M, MTM, MED, and MOD Player that renders into standalone HTML page and ShaderToy shader}}$$
-$${\Large\color{orange}}$$$${\small\color{lightgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
+$${\Large\color{orange}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 ## $${\color{deepskyblue}\textsf{🎬 Live demo}}$$
 <p align="center">
