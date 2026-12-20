@@ -41,7 +41,7 @@ with the [ShaderToy plug-in](https://github.com/mewza/shadertoy_plugin). It has 
 I made a plug-in build that works with the current shadertoy.com website (it may stop working if they change the
 website). Here's the Firefox build, working as of today, Dec 19, 2026: https://github.com/mewza/shadertoy_plugin
 
-## $${\color{yellow}\textsf{✨ Features}}$$
+## $${\color{orange}\textsf{✨ Features}}$$
 
 $\color{orange}{\LARGE\bullet}$ &nbsp; **2-stage Residual VQ** $`\color{gray}\textsf{K-means sample compression,}`$ $`\color{gray}\textsf{≈14.7 dB SNR at ≈2.1 bits/sample}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; **Per-sample FFT bandwidth analysis** $`\color{gray}\textsf{auto-decimates low-bandwidth}`$ $`\color{gray}\textsf{samples, preserves HF shimmer}`$<br>
@@ -147,13 +147,6 @@ $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--verysimplegui` and `--n
 >
 > Large MODs take forever to load in embedded mode and crash Linux 3D graphics drivers. Users complain → you get banned. You've been warned.
 
-> [!IMPORTANT]
-> **Help us get custom textures on ShaderToy** 🙏
->
-> There *is* a way to embed a MOD into a PNG and load it instantly — but ShaderToy.com doesn't allow custom-texture uploads. I've proposed a simple fix: let established contributors upload textures behind an automated content check.
->
-> If you'd like to support the proposal, please [📧 email the ShaderToy admin](mailto:info@shadertoy.com?subject=PNG%20texture%20upload%20feature%20request&body=Hi%2C%0A%0AI%27d%20like%20to%20support%20the%20proposal%20to%20allow%20custom%20texture%20uploads.) and copy-paste the paragraph above. The more voices, the better.
-
 <details>
 <summary>🔧 <b>Why does it crash, technically?</b></summary>
 
@@ -165,8 +158,7 @@ The 64K stack-space limit. As shader local-variable usage approaches that ceilin
 
 ### Command-line reference
 
-```c
-/*
+```text
 mod2glsl_package % ./mod_player.sh --help
 ⚙️  defaults: --view 0 --upsample 2 --declip-ai --wide --dealias --beats --vlc-mix --bwe --mids 0.8 --auto-center --fx binaural --binaural
 usage: mod_player.py [-h] [--bamboo-verb] [--aura] [--wide] [--declip] [--declip-ai] [--no-declip] [--bwe [AMT]]
@@ -207,7 +199,6 @@ SYMMOD/IT/XM/S3M/MED/STM/MTM/MOD → HTML player + ShaderToy GLSL (+ optional PN
 
 positional arguments:
   modfile               .symmod / .med / .stm / .mtm / .it / .xm / .s3m / .mod file to play
-*/
 ```
 
 ---
@@ -552,18 +543,6 @@ Try the demo songs in `mods/`:
 | 🟪 REC shows 7.1 / 5.1 greyed out | The build needs `node` and the `--mp3` tools to write `_rec71.js` / `_rec51.js`; keep them beside the page |
 | 🟫 The build takes long | `--no-rec-surround` skips the REC 7.1 / 5.1 render (about three minutes for a 4-minute song) |
 | ⬜ The site plays too quiet or too loud | `--gain DB` drives the mix into the soft knee before FAT |
-
----
-
-## $${\color{mediumpurple}\textsf{🗺️ Roadmap}}$$
-
-- [x] XM/IT format support
-- [x] Visualization support
-- [x] SymMOD, MED, STM and MTM support
-- [ ] Full effect implementation
-- [ ] Multi-pattern texture optimization
-- [ ] Support for 8-channel MODs
-- [ ] Real-time pattern editor
 
 ---
 
