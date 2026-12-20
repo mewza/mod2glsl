@@ -18,7 +18,7 @@ $${\Large\color[RGB]{184,170,156}\textsf{SymMOD, IT, XM, S3M, MTM, MED, and MOD 
 $${\Large\color{lightgray}\textsf{that replaces samples with soft-synth models that mimic samples in the mod}}$$
 $${\Large\color[RGB]{184,170,156}\textsf{and renders into standalone HTML page and ShaderToy shader}}$$
 $${\Large\color{lightgray}\textsf{w/ 5.1 and 7.1 Surround sound VBAP360 mixer}}$$
-$${\Large\color{darkgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
+$${\Large\color[RGB]{184,170,156}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 $${\LARGE\color{deepskyblue}\textsf{🎬 Live demo}}$$
 
