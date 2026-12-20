@@ -1,16 +1,20 @@
 <div align="center">
 
 # $${\Huge\color{cyan}\textsf{🎵 MOD2GLSL v2.0 🎵}}$$
-![Version](https://img.shields.io/badge/version-1.75-orange?style=flat-square)
-![Python](https://img.shields.io/badge/python-3.x-blue?style=flat-square&logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-ShaderToy-7e57c2?style=flat-square)
+![Version](https://img.shields.io/badge/version-2.0-orange?style=flat-square)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square&logo=python&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-ShaderToy%20%2B%20HTML-7e57c2?style=flat-square)
 ![License](https://img.shields.io/badge/license-non--commercial-green?style=flat-square)
 ![MOD](https://img.shields.io/badge/MOD-ProTracker-ff69b4?style=flat-square)
 ![IT](https://img.shields.io/badge/IT-ImpulseTracker-blueviolet?style=flat-square)
 ![XM](https://img.shields.io/badge/XM-FastTracker2-orange?style=flat-square)
 ![S3M](https://img.shields.io/badge/S3M-ScreamTracker3-1ca7c0?style=flat-square)
+![SymMOD](https://img.shields.io/badge/SymMOD-Symphonie-00a693?style=flat-square)
+![MED](https://img.shields.io/badge/MED-OctaMED-e6a800?style=flat-square)
+![STM](https://img.shields.io/badge/STM-ScreamTracker2-2d7dd2?style=flat-square)
+![MTM](https://img.shields.io/badge/MTM-MultiTracker-8e6c4f?style=flat-square)
 
-$${\Large\color{orange}\textsf{SymMOD, IT, XM, S3M, MTM, MED, and MOD player engine - now with Synthgri-la AI that replaces samples with soft-synth models that mimic samples in the mod and renders into standalone HTML page and ShaderToy shader}}$$
+$${\Large\color{orange}\textsf{SymMOD, IT, XM, S3M, STM, MTM, MED, and MOD Player that renders into standalone HTML page and ShaderToy shader}}$$
 $${\Large\color{lightgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 ## $${\color{deepskyblue}\textsf{🎬 Live demo}}$$
@@ -24,7 +28,14 @@ $${\Large\color{lightgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 ## $${\color{cyan}\textsf{📖 Overview}}$$
 
-`mod_player.sh` converts mod files into standalone self-containing HTML page and ShaderToy JSON exported presentations that you can load with ShaderToy plug-in. It supports two modes --png embedding a mod into PNG encapsulation or embedding into the code for shadertoy.com builds use --shadertoy CLI parameter to build most efficient builds which will produce json files that you can import with ShaderToy plug-in, I made a compatible build for current shadertoy website which works today but it may stop working if they change website, here's FireFox build for you which works as fo today Dec 19, 2026 https://github.com/mewza/shadertoy_plugin
+`mod_player.sh` turns a tracker module into a standalone, self-contained HTML player page and a ShaderToy shader
+(a JSON file you import with the ShaderToy plug-in). There are two ways to carry the song's data:
+
+- **`--png`** (the default recipe): the samples and patterns go into a data PNG. Fast to load; the HTML page carries it inside.
+- **`--shadertoy`**: no PNG at all, every table lives in the shader code. This is the build for shadertoy.com today.
+
+The JSON import needs the ShaderToy plug-in. My Firefox build works with the current shadertoy.com website as of
+Dec 19, 2026 (it may stop working if they change the website): https://github.com/mewza/shadertoy_plugin
 
 ## $${\color{yellow}\textsf{✨ Features}}$$
 
@@ -35,19 +46,36 @@ $\color{orange}\blacklozenge$ &nbsp; **Configurable resampler** — linear, B-sp
 $\color{orange}\blacklozenge$ &nbsp; **3D Surround, PhatBass, Comb Reverb, FAT** — Hilbert bass enhance + channel-pair widening<br>
 $\color{orange}\blacklozenge$ &nbsp; **RLE pattern compression** — bitmap + dictionary + O(1) row seek<br>
 $\color{orange}\blacklozenge$ &nbsp; **`ivec4` chunked data loader** — 4 bytes per int32, beats GLSL array limits<br>
-$\color{orange}\blacklozenge$ &nbsp; **21 built-in visualizers** — `--viz 0..5`<br>
+$\color{orange}\blacklozenge$ &nbsp; **Built-in visualizers** — `--viz 0..40` (`--viz` alone lists them)<br>
 $\color{orange}\blacklozenge$ &nbsp; **Tracker style UI** — pattern grid, oscilloscope/FFT toggle, BPM/Speed/Position<br>
-$\color{orange}\blacklozenge$ &nbsp; **Full output bundle** — HTML player + JSON import w/ ShaderToy plugin or 4 ShaderToy tabs + PNG + paste instructions<br>
-$\color{orange}\blacklozenge$ &nbsp; **`--use-png`** — fast-compile alternative, raw 8-bit samples via texelFetch<br>
+$\color{orange}\blacklozenge$ &nbsp; **Full output bundle** — HTML player + ShaderToy JSON (import with the plug-in) + the tabs as `.glsl` + the data PNG<br>
+$\color{orange}\blacklozenge$ &nbsp; **`--png`** — fast-compile alternative, raw 8-bit samples via texelFetch<br>
 $\color{orange}\blacklozenge$ &nbsp; **`--no-rvq2`** — single-stage RVQ, ~33% smaller Sound, ~4 dB SNR cost<br>
+$\color{orange}\blacklozenge$ &nbsp; **8 module formats** — SymMOD, IT, XM, S3M, MOD, MED, STM, MTM (MED / STM / MTM via `fmt2it.py`, a port of the Surrealizer app's loaders)<br>
+$\color{orange}\blacklozenge$ &nbsp; **`--shadertoy` builds** — no PNG anywhere, all data in the shader, one bundle; the whole song plays, the GUI stops on the last row<br>
+$\color{orange}\blacklozenge$ &nbsp; **`ivec4` data tabs** — big tables split across Buffers A/B/C with per-tab `#define` readers, under Firefox's private-variable and 128 KB function limits<br>
+$\color{orange}\blacklozenge$ &nbsp; **Compact `_small.json`** — written by every `--shadertoy` build, lossless (skyscraper 892 → 672 KB)<br>
+$\color{orange}\blacklozenge$ &nbsp; **Adaptive RVQ bitrate** — `--bitrate-adaptive`: each sample's tier set by its HF share, cymbals and hi-hats get ultra<br>
+$\color{orange}\blacklozenge$ &nbsp; **Voice codec** — `--vc`: long vocal samples as a harmonic + noise model, bits set by a masking model (cotton.xm 3.20 → 2.34 MB)<br>
+$\color{orange}\blacklozenge$ &nbsp; **SYNTHGRI-LA v2.0** — `--modal`: harmonic samples as synth models, partial envelopes 20–70× smaller than PCM, or source-filter / FM patches<br>
+$\color{orange}\blacklozenge$ &nbsp; **Per-channel gain** — one constant per channel from its loudest note (instrument peak × note volume, every order)<br>
+$\color{orange}\blacklozenge$ &nbsp; **ShaderToy level** — FAT knee stops at 0.90, then a fixed ×1.446 make-up gain, no limiter<br>
+$\color{orange}\blacklozenge$ &nbsp; **NNA engine for IT** — New Note Actions, envelopes and fadeout, checked against MikIT at 44.1 and 48 kHz<br>
+$\color{orange}\blacklozenge$ &nbsp; **One data PNG per `--png` json** — Sound + a 13.5 KB Buffer A copy (cotton.xm 2.34 → 1.36 MB)<br>
+$\color{orange}\blacklozenge$ &nbsp; **View modes** — click the bottom area: oscilloscope, spectrum, collapsed scope, no tracker grid, visualizer only; `START_VIEW` in Common picks the first<br>
+$\color{orange}\blacklozenge$ &nbsp; **REC to MP4** — the player records what it shows, with AAC 320 / ALAC stereo, AAC 7.1 / 5.1 or AAC binaural audio<br>
+$\color{orange}\blacklozenge$ &nbsp; **Headphone FX** — off / maxi / soundfield / binaural (3rd-order ambisonics, SADIE KU100 filters)<br>
+$\color{orange}\blacklozenge$ &nbsp; **FSR 1.0 upscaling** — sharp full screen; the render scale steps down when frames drop under 50 fps<br>
+$\color{orange}\blacklozenge$ &nbsp; **New visualizers** — `--twister`, `--nullpunkt`, `--melee`, `--crystal`, `--skyscraper`<br>
+$\color{orange}\blacklozenge$ &nbsp; **CPU renders** — `--mp3`, `--mp3s51` (7.1 / 5.1 WAVs + MP3 Surround) and `--wav`: the Sound tab's real output<br>
 
-Convert any MOD, S3M, XM, or IT into a ShaderToy shader, complete with visualization and a note/effect overlay view,
+Convert any MOD, S3M, XM, IT, SymMOD, MED, STM, or MTM into a ShaderToy shader, complete with visualization and a note/effect overlay view,
 together with oscilloscope and spectrum rendering, fully customizable however you like!
 
 Examples: <br>
-&nbsp; % python3 mod_player.py beyond.mod --png --viz 6<br>
-&nbsp; % python3 mod_player.py Firestorm.it --no-rvq2 --bitrate hi --viz 3<br>
-    
+&nbsp; % ./mod_player.sh beyond.mod --png --viz 6<br>
+&nbsp; % ./mod_player.sh Firestorm.it --no-rvq2 --bitrate hi --viz 3<br>
+
 ---
 
 ## $${\color{limegreen}\textsf{✨ What's new in v2.0}}$$
@@ -58,14 +86,14 @@ $\color{limegreen}\textsf{+}$ &nbsp; **Improved synchronization of visuals to so
 $\color{limegreen}\textsf{+}$ &nbsp; **Symphonie (SymMOD) with soft-synths and dsp fully supported**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Impulse Tracker (IT) w/ NNA support**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Fast Tracker II (XM) support is working solid!**  <br>
-$\color{limegreen}\textsf{+}$ &nbsp; **Scream Tracker 3.xx (S3M and STM) support**<br>
-$\color{limegreen}\textsf{+}$ &nbsp; **OktaMED (MED) support**<br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Scream Tracker 3 (S3M) and Scream Tracker 2 (STM) support**<br>
+$\color{limegreen}\textsf{+}$ &nbsp; **OctaMED (MED) support**<br>
 $\color{limegreen}\textsf{+}$ &nbsp; **MultiTracker (MTM) support**<br>
 $\color{limegreen}\textsf{+}$ &nbsp; **ProTracker (MOD and M15) support**<br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Rewritten from scratch with individual format loaders to avoid a big mess**<br>
-$\color{limegreen}\textsf{+}$ &nbsp; **Avanced micro-click removal**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Advanced micro-click removal**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **3D Surround, Velvet Reverb, Phat Bass, Soft Limiter, FAT4X**<br>
-$\color{limegreen}\textsf{+}$ &nbsp; **PNG loader is wokring, and tested! (--png) loads from JSON too!**<br>
+$\color{limegreen}\textsf{+}$ &nbsp; **PNG loader is working, and tested! (--png) loads from JSON too!**<br>
 $\color{limegreen}\textsf{+}$ &nbsp; **RVQ sample compression** — 27.7 dB<br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Mouse control to horizontal scroll tracks with rubber banding**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Downsampling integrated with RVQ (--downsample 1, 2 or 4)**<br>
@@ -75,11 +103,35 @@ $\color{limegreen}\textsf{+}$ &nbsp; **Up to 32 tracks supported**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Data packing optimizations**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Loader optimizations**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **8 Visualizers backdrop for ShaderToy builds** <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **`--shadertoy` mode: no PNG, `ivec4` data tabs in Buffers A/B/C, the whole song plays**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Compact `_small.json` from every `--shadertoy` build**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Adaptive RVQ bitrate by HF content: cymbals and hi-hats stay crisp**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Voice codec for long vocal samples**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **SYNTHGRI-LA v2.0 sample modelling: partials, source-filter and FM patches**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Per-channel gain baked from each channel's loudest note**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Louder ShaderToy Sound: FAT knee at 0.90 + fixed make-up gain**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **One data PNG per `--png` json: much smaller files**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Click the bottom area to hide the scope, the tracker or the whole GUI; `START_VIEW` in Common**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **REC to MP4 with stereo, 7.1, 5.1 or binaural audio**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Binaural headphone mode (SADIE KU100, 3rd-order ambisonics)**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **FSR 1.0 upscaling and adaptive render scale in the HTML player**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **New visualizers: Twister, Nullpunkt, Melee Island, Crystal, Skyscraper city**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; Added `--help`   <br>
 $\color{limegreen}\textsf{+}$ &nbsp; Added `--png` — roll MOD into a PNG for a much faster load (not supported by ShaderToy yet)<br>
-$\color{limegreen}\textsf{+}$ &nbsp; Added `--viz 0` (low cost backdrop) plus visualizers `1`–`20`  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--viz 0` (low cost backdrop) plus visualizers `1`–`40` (`--viz` alone lists them)  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; Added `--vec-dim 8` — better results than `--downsample 2`  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; Added `--no-rvq2` — faster compile, ~4 dB SNR cost<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--shadertoy` — a shadertoy.com build with no PNG anywhere<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--ivec4-tables` — every data table a plain `const ivec4` array<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--bitrate-adaptive FLOOR` — per-sample bitrate from FLOOR up to ultra (default hi with `--shadertoy`, ultra otherwise)<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--vc` and `--vc-nmr` — the voice codec and its quality target<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--modal` — SYNTHGRI-LA synth models (`--only-model` models all it can)<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--no-ch-gain` — per-channel gain off<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--cut SEC` — end the song at the last pattern boundary by SEC; `--cap-180` keeps the old 180 s cap<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--wav` — render the Sound shader straight to a WAV<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--mp3s51` — 7.1 / 5.1 WAVs and MP3 Surround<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--export-midi` — the notes as a MIDI file<br>
+$\color{limegreen}\textsf{+}$ &nbsp; Added `--verysimplegui` and `--no-scope` — lighter GUIs<br>
 ---
 <div align="center">
 
@@ -153,11 +205,14 @@ usage: mod_player.py [-h] [--bamboo-verb] [--aura] [--wide] [--declip] [--declip
                      [--no-filters] [--no-dsp] [--fft-n {64,128,256,512,1024,2048}] [--max-compat]
                      modfile
 
-SYMMOD/IT/XM/S3M/MOD → HTML player + ShaderToy GLSL (+ optional PNG samples).
+SYMMOD/IT/XM/S3M/MED/STM/MTM/MOD → HTML player + ShaderToy GLSL (+ optional PNG samples).
 
 positional arguments:
-  modfile               .symmod / .it / .xm / .s3m / .mod file to play
+  modfile               .symmod / .med / .stm / .mtm / .it / .xm / .s3m / .mod file to play
 ```
+
+`./mod_player.sh --help` prints every option with its description. Each switch of the default recipe (the
+`⚙️ defaults` line) has a `--no-…` that leaves it out.
 
 ---
 
@@ -172,11 +227,26 @@ I've been an audio guy my whole life. At 6 years old I was picked from the crowd
 
 ---
 
-### Requirements
+### Install
 
 ```bash
-pip install numpy pillow
+cd mod2glsl_package
+./install.sh
 ```
+
+`install.sh` makes `.venv` in the package folder with numpy, scipy, Pillow and scikit-learn, using `python3` from
+PATH (3.9 or newer). `PYTHON=/path/to/python3 ./install.sh` picks another Python, and
+`VENV_ARGS=--system-site-packages ./install.sh` reuses the packages that Python already has. If `./install.sh`
+answers "permission denied" (some unzip tools drop the execute bit), run `bash install.sh` and
+`bash mod_player.sh SONG.mod` instead.
+
+Optional parts:
+- `--mp3` / `--wav` (the Sound tab rendered on the CPU): an Apple silicon Mac, the Xcode Command Line Tools
+  (`xcode-select --install`) and `ffmpeg` or `lame`. The shader compilers are in the package.
+- REC 7.1 / 5.1 / binaural tracks: `node` (Node.js) plus what `--mp3` needs.
+- SYNTHGRI-LA's gradient refinement: PyTorch (`.venv/bin/pip install torch`).
+
+Built and tested on macOS (Apple silicon).
 
 ---
 
@@ -185,88 +255,117 @@ pip install numpy pillow
 ### Basic conversion
 
 ```bash
-bash % python3 mod_player.py yourfavorite.mod
+% ./mod_player.sh yourfavorite.mod
 ```
 
-> [!NOTE]
-> Pick MODs under **150 KB** — otherwise you'll need external storage in a PNG. I'll write up an explanation of how to play back any-size MOD inside ShaderToy using a special Firefox plugin I wrote that lets you drop a custom texture and resets the `iTime` clock so the engine picks it up.
+The standalone HTML player (the default recipe, 48 kHz). The files go to `output/yourfavorite/` in the folder you
+run it from; `MOD2GLSL_OUT=/some/folder ./mod_player.sh ...` puts them in `/some/folder/yourfavorite/` instead.
 
-### With downsampling
+### ShaderToy build
 
 ```bash
-python mod_player.py yourfavorite.mod --downsample 2
+% ./mod_player.sh --shadertoy mods/skyscraper.s3m
+```
+
+No PNG at all: every table is in the shader (44.1 kHz, ShaderToy's Sound rate). Import
+`output/skyscraper/skyscraper-glsl_shadertoy_small.json` with the plug-in. The site plays the whole song, and the
+GUI stops on its last row (`--cap-180` keeps the old 180 s).
+
+### Other formats
+
+```bash
+% ./mod_player.sh song.med        # also .stm and .mtm
+```
+
+MED / OctaMED, STM and MTM songs are first converted to `song.it` next to the song (`mod2glsl/fmt2it.py`, a port of
+the Surrealizer app's loaders); the build then plays that.
+
+### Smaller and faster
+
+```bash
+% ./mod_player.sh song.xm --shadertoy --modal            # SYNTHGRI-LA: harmonic samples as synth models
+% ./mod_player.sh song.xm --shadertoy --vc               # voice codec for long vocal samples
+% ./mod_player.sh song.xm --shadertoy --cut 3:00         # end at the last pattern boundary by 3:00
+% ./mod_player.sh song.xm --no-rec-surround              # skip the REC 7.1 / 5.1 render (faster build)
 ```
 
 > [!NOTE]
-> Valid values are `2`, `4`, and `8`. Beyond that, sample degradation is unbearable.
+> A big song makes a big shader: shadertoy.com compiles the whole JSON when it loads (skyscraper: about 6.5 s).
+> `--modal`, `--vc`, `--cut` and a lower `--bitrate-adaptive` floor make it smaller and faster to load.
 
 ### Generated files
 
-For an input named `ars.mod`, the script generates:
+For `skyscraper.s3m`, the files in `output/skyscraper/`:
 
 | File | Purpose |
 |---|---|
-| 🌐 `ars_player.html` | HTML page that loads the GLSL outside of ShaderToy |
-| 🖼️ `ars_player_data.png` | Pattern data texture (RGBA) |
-| 🟦 `ars_shadertoy_common.glsl` | Common tab |
-| 🟧 `ars_shadertoy_image.glsl` | Image tab |
-| 🟨 `ars_shadertoy_bufferA.glsl` | Buffer A tab |
-| 🟩 `ars_shadertoy_sound.glsl` | Sound tab |
-| 📄 `ars_shadertoy_instructions.txt` | Setup instructions |
+| 🌐 `skyscraper-png_player.html` | The player page: self-contained (its textures are inside), plays anywhere |
+| 🖼️ `skyscraper-png_player_data.png` | The song's data PNG (samples + patterns) |
+| 🎞️ `skyscraper-png_player_rec71.js`, `_rec51.js`, `_recbin.js` | REC's 7.1 / 5.1 / binaural tracks: keep them beside the `.html` |
+| 📦 `skyscraper-png_shadertoy.json` | ShaderToy import (with `--glsl`) |
+| 🟦 `skyscraper-png_shadertoy_common.glsl` | Common tab |
+| 🟨 `skyscraper-png_shadertoy_bufferA.glsl` | Buffer A tab |
+| 🟧 `skyscraper-png_shadertoy_image.glsl` | Image tab |
+| 🟩 `skyscraper-png_shadertoy_sound.glsl` | Sound tab |
 
-### Setup checklist
+A `--shadertoy` build writes the same files with `-glsl_` in place of `-png_`, without the PNG, plus
+`skyscraper-glsl_shadertoy_small.json`: the compact JSON to import (the full one stays beside it).
 
-1. Insert an alphabet texture into `iChannel0` on the Image tab.
-2. Add Buffer A to `iChannel1` on the Image tab.
-3. Feed Buffer A back onto itself by setting `iChannel0` of the Buffer A tab to itself.
+### Setup on shadertoy.com
+
+1. Install the ShaderToy plug-in in Firefox: https://github.com/mewza/shadertoy_plugin
+2. Import `SONG-glsl_shadertoy_small.json` with the plug-in: it brings every tab and its channel wiring.
+3. The `.glsl` files are the same tabs, for reading; import the JSON rather than pasting tabs by hand.
+
+### In the player
+
+- Click the bottom area of the picture to cycle the views: oscilloscope → spectrum → collapsed scope → no tracker grid →
+  visualizer only. `#define START_VIEW` at the top of the Common tab picks the opening view (0–4).
+- Drag the tracker sideways to scroll the tracks; it springs back when you let go.
+- 🎧 menu (bottom right): off / maxi / soundfield / binaural; the **A** key cycles them.
+- **REC** saves an MP4 of what the page shows; the codec button beside it picks AAC 320, ALAC, AAC 7.1, AAC 5.1 or
+  AAC binaural.
+- **SHIFT** + mouse up / down zooms the camera; double-click resets.
+- Page options: `PAGE.html?bin=0` starts on soundfield, `?bindb=-5` plays binaural 5 dB quieter, `?fsr=0` turns FSR off.
 
 ---
 
 ## $${\color{mediumseagreen}\textsf{⚙️ How it works}}$$
 
-### 1. Sample packing
+### 1. Loading
 
-All samples are converted to floating-point and packed into an RGBA texture:
+Each format has its own loader. MOD, S3M, XM and IT are read directly; SymMOD goes through `symmod2it.py`, and
+MED / STM / MTM through `fmt2it.py`, both into IT.
 
-- Each pixel stores 4 sample values (R, G, B, A)
-- 8-bit samples are mapped to `[0, 255]`
-- Samples are stored sequentially with an index table
+### 2. Samples
 
-### 2. Sample index table
+- 2-stage residual vector quantization: K-means codebooks, `--vec-dim` 2 / 4 / 8 samples per vector
+- Each sample's bitrate tier (lo / med / hi / ultra) follows how much of its energy is high frequency
+- Low-bandwidth samples are decimated; loop seams are patched so the codes don't break the loop
+- Long vocals can use the voice codec (`--vc`), harmonic instruments SYNTHGRI-LA's synth models (`--modal`)
 
-The GLSL code contains a sample table with **6 values per sample**:
+### 3. Patterns
 
-| Field | Description |
-|---|---|
-| `start` | Start position in texture |
-| `length` | Length in samples |
-| `loop_start` | Loop start position |
-| `loop_length` | Loop length |
-| `volume` | Volume (0–64) |
-| `finetune` | Finetune value |
+Patterns are RLE-compressed (a bitmap of the used cells + a dictionary of cells), with row-start tables for O(1)
+row seek.
 
-### 3. Pattern data
+### 4. Where the data lives
 
-Pattern information is encoded as:
+- **`--png`**: one data PNG, read with `texelFetch`; the HTML page carries it inside.
+- **`--shadertoy`**: `const ivec4` tables split across Buffers A/B/C. Each buffer writes its table into its own
+  pixels (alpha channel only), and the Sound and Image tabs read them as textures through `#define` readers that
+  Common sets up and each tab redefines. That keeps every tab under Firefox's private-variable and 128 KB
+  function limits.
 
-| Bits | Field |
-|---|---|
-| 5 | Sample number |
-| 12 | Period (determines pitch) |
-| 4 | Effect type |
-| 8 | Effect parameter |
+### 5. Playback
 
-For large MODs, patterns are packed into a second texture.
-
-### 4. GLSL playback
-
-The shader:
-
-- Reads sample data from the texture via UV coordinates
-- Handles sample looping
-- Converts ProTracker periods to playback rates
-- Mixes 4 channels
-- Has a framework for processing effects
+- The Sound tab computes the song sample by sample: the pattern engine walks the rows and mixes up to 32 channels
+  with the chosen resampler. IT songs in `--png` builds play on the NNA engine instead: a per-tick table of voices
+  (New Note Actions, envelopes, fadeout) baked at build time.
+- DSP: 3D surround, the FAT soft knee, per-channel gain.
+- The Image tab draws the tracker grid, the oscilloscope / spectrum and the visualizer behind them.
+- The HTML player runs the same shaders in WebGL, streams the Sound in blocks (no 180 s limit) and adds the
+  headphone FX, REC and FSR upscaling.
 
 ---
 
@@ -290,47 +389,42 @@ $$\text{Playback Rate} = \frac{7\,093\,789.2}{\text{period} \times 2}$$
 
 Middle C (period 428) ≈ **8287 Hz**.
 
-### Texture format
-
-**Sample texture**
-
-- Width: 1024 px (configurable)
-- Height: auto-calculated from total samples
-- Format: `RGBA8`
-- Data: `[-1.0, 1.0]` mapped to `[0, 255]`
-
-**Pattern texture**
-
-- Width: 1024 px
-- Format: `RGBA8`
-- Each note: 4 bytes — `(sample, period_hi, period_lo|effect, param)`
-
 ### Limitations
 
 > [!CAUTION]
-> - ShaderToy has a shader size limit, but you gain headroom from RLE pattern compression and `ivec4` packing for **8× byte storage** — effectively ~64 KB × 8 or more
-> - Large MODs may need pattern data in a texture rather than inline
-> - Effects need manual implementation
+> - shadertoy.com keeps no custom textures: a `--png` JSON loses its data PNG there, so build with `--shadertoy` for the site
+> - Big songs compile slowly in embedded (`--shadertoy`) mode and can crash weak drivers (see the warning above)
 > - No support for extended MOD formats (8-channel, etc.)
+> - MED: synth / hybrid instruments play without their synth sequences; MTM: MultiTracker's speed/tempo reset rule is not carried
+> - `--modal-it` (SYNTHGRI-LA on IT and SymMOD) is experimental
 
 ---
 
-## $${\color{orchid}\textsf{💻 Example: playing your MOD}}$$
+## $${\color{orchid}\textsf{💻 Example: the Sound tab}}$$
+
+The NNA engine's `mainSound` (an IT song in a `--png` build), shortened:
 
 ```glsl
-void mainSound(out vec2 sound, int sampleIndex, float time) {
-    // Calculate song position
-    float samplesPerRow = SAMPLE_RATE * 2.5 / BPM * SPEED;
-    int row = int(float(sampleIndex) / samplesPerRow);
-
-    // Get pattern and row
-    int patternIdx = row / 64;
-    int patternRow = row % 64;
-
-    // Read notes from pattern data
-    // Mix 4 channels
-    // Apply effects
-    // Output audio
+vec2 mainSound(int samp, float time) {
+    int T = samp / NNA_TICK_SAMP;                 // the tick this output sample is in
+    if (T >= NNA_N_TICKS) return vec2(0.0);       // the song is over
+    int rel = samp - T * NNA_TICK_SAMP;           // position inside the tick
+    int r0 = getU32(NNA_IDX + T * 4);             // this tick's voices: records r0 .. r1-1
+    int r1 = getU32(NNA_IDX + (T + 1) * 4);
+    float L = 0.0, R = 0.0;
+    for (int r = r0; r < r1; r++) {
+        int rb  = NNA_REC + r * 12;
+        int cur = getU32(rb);                     // sample position (12-bit fraction)
+        int hf  = getU32(rb + 4);                 // sample handle + frequency
+        int vp  = getU32(rb + 8);                 // volume + pan
+        // ... sample table lookup, step = freq * 4096 / NNA_SR ...
+        float s  = nnaFetch(po, length, rep_pt, rep_len, bidi, cur + rel * step);
+        float g  = float((vp >> 8) & 0xFF) * (1.0 / 4096.0);
+        float pr = float(vp & 0xFF) * (1.0 / 256.0);
+        L += s * g * (1.0 - pr);
+        R += s * g * pr;
+    }
+    return vec2(L, R) * 8.0;
 }
 ```
 
@@ -347,35 +441,62 @@ void mainSound(out vec2 sound, int sampleIndex, float time) {
 | `4xy` | Vibrato |
 | `5xy` | Tone portamento + volume slide |
 | `6xy` | Vibrato + volume slide |
+| `7xy` | Tremolo |
+| `8xx` | Set panning |
 | `9xx` | Set sample offset |
 | `Axy` | Volume slide |
 | `Bxx` | Position jump |
 | `Cxx` | Set volume |
 | `Dxx` | Pattern break |
+| `E1x` / `E2x` | Fine portamento up / down |
+| `E3x` / `E4x` / `E7x` | Glissando / vibrato waveform / tremolo waveform |
+| `E5x` | Set finetune |
+| `E6x` | Pattern loop |
+| `E9x` | Retrigger |
+| `EAx` / `EBx` | Fine volume slide up / down |
+| `ECx` / `EDx` | Note cut / note delay |
+| `EEx` | Pattern delay |
 | `Fxx` | Set speed/tempo |
+
+S3M, XM and IT commands are translated to these where they match.
 
 ---
 
 ## $${\color{dodgerblue}\textsf{🛠️ Advanced usage}}$$
 
-### Custom texture size
-
-```python
-texture, info, total = pack_samples_to_texture(mod, texture_width=2048)
-```
-
-### Sample rate
-
-```python
-texture, info, total = pack_samples_to_texture(mod, target_rate=44100)
-```
-
-### Testing
-
-Try with the classic *12th Warrior* MOD:
+### Sample quality and size
 
 ```bash
-python mod_to_shadertoy_complete.py 12th_warrior.mod
+% ./mod_player.sh song.it --shadertoy --bitrate-adaptive med   # lower floor: smaller, cymbals still ultra
+% ./mod_player.sh song.it --shadertoy --bitrate hi             # one fixed bitrate for every sample
+% ./mod_player.sh song.it --shadertoy --vec-dim 8              # 8 samples per vector: smallest
+% ./mod_player.sh song.it --only-model                         # SYNTHGRI-LA models everything it can
+```
+
+### Parts of a song
+
+```bash
+% ./mod_player.sh song.s3m --positions 35-36    # only order positions 35..36, at the speed they play in the song
+% ./mod_player.sh song.s3m --solo 3             # channel 3 alone
+% ./mod_player.sh song.s3m --samples            # every sample as a WAV
+% ./mod_player.sh song.s3m --export-midi        # the notes as a MIDI file
+```
+
+### Audio files
+
+```bash
+% ./mod_player.sh song.xm --glsl --mp3          # an MP3 of the real Sound tab (rendered on the CPU)
+% ./mod_player.sh song.xm --wav                 # the same as a WAV
+% ./mod_player.sh song.xm --glsl --mp3s51       # 7.1 + 5.1 WAVs (+ MP3 Surround with its encoder)
+```
+
+### Look
+
+```bash
+% ./mod_player.sh song.mod --viz                 # list the visualizers
+% ./mod_player.sh song.mod --melee               # also --twister, --nullpunkt, --crystal, --skyscraper
+% ./mod_player.sh song.mod --verysimplegui       # minimal GUI (--simplegui: one compact row, --no-scope)
+% ./mod_player.sh song.mod --fx soundfield       # the page starts on soundfield (off / maxi / soundfield / binaural)
 ```
 
 ---
@@ -384,27 +505,33 @@ python mod_to_shadertoy_complete.py 12th_warrior.mod
 
 | Problem | Solution |
 |---|---|
-| 🟥 Texture too large | Increase texture width, or split samples |
-| 🟧 Shader won't compile | Pattern data may be too big — use texture encoding |
-| 🟨 Audio sounds wrong | Check sample-rate conversion and period calculations |
-| 🟦 No sound output | Verify `iChannel0` is set to the sample texture |
+| 🟥 Firefox: "Total size of declared private variables exceeds implementation-defined limit" | Build with `--shadertoy`: the data tabs keep the tables out of Sound and Image |
+| 🟧 The build log says a tab "WILL FAIL" (Firefox's 128 KB function limit) | Make the data smaller: `--modal`, `--vc`, a lower `--bitrate-adaptive` floor or `--cut` |
+| 🟨 A `--png` JSON loads on shadertoy.com but stays silent or black | The site drops the data PNG: build with `--shadertoy` |
+| 🟦 Slow first load on shadertoy.com | Import the `_small.json`; see Smaller and faster above |
+| 🟪 REC shows 7.1 / 5.1 greyed out | Keep `_rec71.js` / `_rec51.js` beside the page; the build needs `node` and the `--mp3` tools to write them |
+| 🟫 The build takes long | `--no-rec-surround` skips the REC 7.1 / 5.1 render (about 3 minutes for a 4-minute song) |
+| ⬜ The site plays too quiet or too loud | `--gain DB` drives the mix into the soft knee before FAT |
 
 ---
 
 ## $${\color{mediumpurple}\textsf{🗺️ Roadmap}}$$
 
-- [ ] Full effect implementation
-- [ ] Multi-pattern texture optimization
+- [x] XM/IT format support
+- [x] Visualization support
+- [x] SymMOD, MED, STM and MTM
 - [ ] Support for 8-channel MODs
-- [ ] XM/IT format support
+- [ ] MED synth instruments (synth sequences)
 - [ ] Real-time pattern editor
-- [ ] Visualization support
+- [ ] Custom textures on shadertoy.com (see above)
 
 ---
 
 ## $${\color{lightgray}\textsf{📜 Credits \\& License}}$$
 
-Created for converting Amiga ProTracker MOD files to ShaderToy format. Based on the ProTracker specification and the ShaderToy audio API.
+Created for converting tracker modules (MOD, S3M, XM, IT, SymMOD, MED, STM, MTM) to ShaderToy and standalone HTML.
+Based on the ProTracker, Scream Tracker, FastTracker 2 and Impulse Tracker specifications, the MikIT player, and the
+ShaderToy audio API. The bundled third-party parts and their licenses are in the package's `LICENSES/` folder.
 
 **License:** Free for non-commercial use. Contact the author for any other use.
 
@@ -418,6 +545,7 @@ Created for converting Amiga ProTracker MOD files to ShaderToy format. Based on 
 ### Links
 
 - 🎨 [ShaderToy](https://www.shadertoy.com/)
+- 🧩 [ShaderToy plug-in for Firefox](https://github.com/mewza/shadertoy_plugin)
 - 📦 [The Mod Archive](https://modarchive.org/)
 - 📘 [ProTracker Spec](http://16-bits.org/mod/)
 
