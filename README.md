@@ -7,7 +7,7 @@ $${\Large\color{orange}\textsf{plus a standalone single page HTML player}}$$$${\
 
 ## $${\color{deepskyblue}\textsf{🎬 Live demo}}$$
 <p align="center">
-<img width="60%" alt="image" src="https://github.com/user-attachments/assets/86155e20-4af6-4b49-9fa2-d61f27df76e7" />
+<img width="60%" alt="image" src="https://github.com/user-attachments/assets/bc2a0055-61f6-4b4a-8a01-4ef181a91fe1" />
 </p>
 <p align="center">
 <samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>SKYSCRAPER.S3M</b> • <a href="https://www.shadertoy.com/view/NfXfRS">shadertoy.com/view/NfXfRS</a></samp><br>
