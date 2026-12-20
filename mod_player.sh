@@ -17,7 +17,7 @@ for a in "$@"; do
         [ -n "$first" ] || first="$a"
         if [ -z "$song" ]; then
             case "$(printf '%s' "${a##*.}" | tr 'A-Z' 'a-z')" in
-                mod|s3m|xm|it|mptm|symmod|stm|mtm|669|ult|far|med|okt|mid|midi) song="$a" ;;
+                symmod|med|mmd0|mmd1|mmd2|mmd3|mmdc|it|mptm|xm|s3m|stm|mtm|mod|m15|nst|wow) song="$a" ;;   # the formats mod_player.py reads (v2.1)
             esac
         fi
     fi
