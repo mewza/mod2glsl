@@ -64,28 +64,47 @@ website). Here's the Firefox build, working as of today, Dec 19, 2026: https://g
 | `.nst` | NoiseTracker |
 | `.wow` | Mod's Grave (8 channels) |
 
+## $${\color{deepskyblue}\textsf{🚀 What's new in v2.1}}$$
+
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Fixed sluggish gfx refresh rate  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Wired VU meters into visualizers}`$  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Optimized load time for ShaderToy glsl shaders  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{OctaMED (MED) support}`$  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; OpenMPT (MPTM) support  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Soundtracker (M15) support}`$  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; NoiseTracker (NST) support  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Mod's Grave (WOW) support}`$  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Compact `_small.json` from every `--shadertoy` build  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Adaptive RVQ bitrate by HF content:}`$ $`\color{lightgray}\textsf{cymbals and hi-hats stay crisp}`$  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Voice codec for long vocal samples  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{SYNTHGRI-LA v2.1 sample modelling:}`$ $`\color{lightgray}\textsf{partials, source-filter and FM patches}`$  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--mp3s51` 7.1 / 5.1 WAVs and MP3 Surround  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--export-midi` $`\color{lightgray}\textsf{the notes as a MIDI file}`$  <br>
+
+---
+
 ## $${\color{orange}\textsf{✨ Features}}$$
 
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{2-stage Residual VQ}}`$ $`\color[RGB]{197,188,187}\textsf{K-means sample compression,}`$ $`\color[RGB]{197,188,187}\textsf{≈14.7 dB SNR at ≈2.1 bits/sample}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Per-sample FFT bandwidth analysis}}`$ $`\color[RGB]{197,188,187}\textsf{auto-decimates low-bandwidth}`$ $`\color[RGB]{197,188,187}\textsf{samples, preserves HF shimmer}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Loop-seam smoothing}}`$ $`\color[RGB]{197,188,187}\textsf{patches post-loop guard so VQ}`$ $`\color[RGB]{197,188,187}\textsf{doesn't break loop boundaries}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Configurable resampler}}`$ $`\color[RGB]{197,188,187}\textsf{linear, B-spline, or Lanczos-3}`$<br>
-$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{3D Surround, PhatBass, Comb Reverb, FAT}}`$ $`\color[RGB]{197,188,187}\textsf{Hilbert bass enhance +}`$ $`\color[RGB]{197,188,187}\textsf{channel-pair widening}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{3D Surround, Phat Bass, Soft Limiter, FAT}}`$ $`\color[RGB]{197,188,187}\textsf{Hilbert bass enhance +}`$ $`\color[RGB]{197,188,187}\textsf{channel-pair widening}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{RLE pattern compression}}`$ $`\color[RGB]{197,188,187}\textsf{bitmap + dictionary +}`$ $`\color[RGB]{197,188,187}\textsf{O(1) row seek}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; **`ivec4`** $`\color{lightgray}\pmb{\textsf{chunked data loader}}`$ $`\color[RGB]{197,188,187}\textsf{4 bytes per int32,}`$ $`\color[RGB]{197,188,187}\textsf{beats GLSL array limits}`$<br>
-$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{41 built-in visualizers}}`$ `--viz 0..40` $`\color[RGB]{197,188,187}\textsf{without a number,}`$ $`\color[RGB]{197,188,187}\textsf{it lists them}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{41 Visualizers backdrop for ShaderToy builds}}`$ `--viz 0..40` $`\color[RGB]{197,188,187}\textsf{without a number,}`$ $`\color[RGB]{197,188,187}\textsf{it lists them}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Tracker style UI}}`$ $`\color[RGB]{197,188,187}\textsf{pattern grid, oscilloscope/FFT}`$ $`\color[RGB]{197,188,187}\textsf{toggle, BPM/Speed/Position}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Full output bundle}}`$ $`\color[RGB]{197,188,187}\textsf{HTML player + JSON import w/}`$ $`\color[RGB]{197,188,187}\textsf{ShaderToy plugin or 4 ShaderToy}`$ $`\color[RGB]{197,188,187}\textsf{tabs + PNG + REC 7.1 / 5.1 /}`$ $`\color[RGB]{197,188,187}\textsf{binaural tracks}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; **`--png`** $`\color[RGB]{197,188,187}\textsf{fast-compile alternative,}`$ $`\color[RGB]{197,188,187}\textsf{raw 8-bit samples via texelFetch}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; **`--no-rvq2`** $`\color[RGB]{197,188,187}\textsf{single-stage RVQ, ≈⅓ smaller}`$ $`\color[RGB]{197,188,187}\textsf{Sound, ≈4 dB SNR cost}`$<br>
-$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{12 module formats}}`$ $`\color[RGB]{197,188,187}\textsf{SymMOD, MED, IT, MPTM, XM,}`$ $`\color[RGB]{197,188,187}\textsf{S3M, STM, MTM, MOD, M15, NST,}`$ $`\color[RGB]{197,188,187}\textsf{WOW (MED / STM / MTM / M15 / WOW}`$ $`\color[RGB]{197,188,187}\textsf{via fmt2it.py, a port of the}`$ $`\color[RGB]{197,188,187}\textsf{Surrealizer app's loaders)}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Loaders:}}`$ $`\color[RGB]{197,188,187}\textsf{SymMOD, MED, IT, MPTM, XM, S3M,}`$ $`\color[RGB]{197,188,187}\textsf{STM, MTM, MOD, M15, NST, WOW}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; **`--shadertoy`** $`\color{lightgray}\pmb{\textsf{builds}}`$ $`\color[RGB]{197,188,187}\textsf{no PNG anywhere, all data in}`$ $`\color[RGB]{197,188,187}\textsf{the shader, one bundle; the}`$ $`\color[RGB]{197,188,187}\textsf{whole song plays, the GUI stops}`$ $`\color[RGB]{197,188,187}\textsf{on the last row}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; **`ivec4`** $`\color{lightgray}\pmb{\textsf{data tabs}}`$ `--ivec4-tables` $`\color[RGB]{197,188,187}\textsf{big tables split across}`$ $`\color[RGB]{197,188,187}\textsf{Buffers A/B/C with per-tab}`$ $`\color[RGB]{197,188,187}\textsf{macro readers, under Firefox's}`$ $`\color[RGB]{197,188,187}\textsf{private-variable limit}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Compact}}`$ **`_small.json`** $`\color[RGB]{197,188,187}\textsf{written by every ShaderToy}`$ $`\color[RGB]{197,188,187}\textsf{build: the same code without}`$ $`\color[RGB]{197,188,187}\textsf{comments and indentation}`$ $`\color[RGB]{197,188,187}\textsf{(skyscraper 892 → 672 KB)}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Adaptive RVQ bitrate}}`$ `--bitrate-adaptive` $`\color[RGB]{197,188,187}\textsf{each sample's tier set by its}`$ $`\color[RGB]{197,188,187}\textsf{HF share, cymbals and hi-hats}`$ $`\color[RGB]{197,188,187}\textsf{get ultra}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Voice codec}}`$ `--vc` $`\color[RGB]{197,188,187}\textsf{long vocal samples as a}`$ $`\color[RGB]{197,188,187}\textsf{harmonic + noise model, bits}`$ $`\color[RGB]{197,188,187}\textsf{set by a masking model}`$ $`\color[RGB]{197,188,187}\textsf{(cotton.xm 3.20 → 2.34 MB)}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{SYNTHGRI-LA v2.1}}`$ `--modal` $`\color[RGB]{197,188,187}\textsf{harmonic samples as synth}`$ $`\color[RGB]{197,188,187}\textsf{models, partial envelopes}`$ $`\color[RGB]{197,188,187}\textsf{20–70× smaller than PCM, or}`$ $`\color[RGB]{197,188,187}\textsf{source-filter / FM patches}`$<br>
-$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Per-channel gain}}`$ $`\color[RGB]{197,188,187}\textsf{one constant per channel from}`$ $`\color[RGB]{197,188,187}\textsf{its loudest note (instrument}`$ $`\color[RGB]{197,188,187}\textsf{peak × note volume, every order)}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Per-channel gain}}`$ $`\color[RGB]{197,188,187}\textsf{one constant per channel from}`$ $`\color[RGB]{197,188,187}\textsf{its loudest note (instrument}`$ $`\color[RGB]{197,188,187}\textsf{peak × note volume, every order)}`$ `--no-ch-gain` $`\color[RGB]{197,188,187}\textsf{turns it off}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{ShaderToy level}}`$ $`\color[RGB]{197,188,187}\textsf{FAT knee at 0.90, then}`$ $`\color[RGB]{197,188,187}\textsf{a fixed make-up gain,}`$ $`\color[RGB]{197,188,187}\textsf{no limiter;}`$ `GAIN_ADJ` $`\color[RGB]{197,188,187}\textsf{at the top of Common}`$ $`\color[RGB]{197,188,187}\textsf{sets the volume}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{NNA engine for IT}}`$ $`\color[RGB]{197,188,187}\textsf{New Note Actions, envelopes}`$ $`\color[RGB]{197,188,187}\textsf{and fadeout, checked against}`$ $`\color[RGB]{197,188,187}\textsf{MikIT at 44.1 and 48 kHz}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{One data PNG per}}`$ **`--png`** $`\color{lightgray}\pmb{\textsf{json}}`$ $`\color[RGB]{197,188,187}\textsf{Sound + a 13.5 KB Buffer A}`$ $`\color[RGB]{197,188,187}\textsf{copy (cotton.xm 2.34 → 1.36 MB)}`$<br>
@@ -95,6 +114,13 @@ $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Headphone
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{FSR 1.0 upscaling}}`$ $`\color[RGB]{197,188,187}\textsf{sharp full screen; the render}`$ $`\color[RGB]{197,188,187}\textsf{scale steps down when frames}`$ $`\color[RGB]{197,188,187}\textsf{drop under 50 fps}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{New visualizers}}`$ `--twister` `--nullpunkt` `--melee` `--crystal` $`\color[RGB]{197,188,187}\textsf{every visualizer also has a}`$ $`\color[RGB]{197,188,187}\textsf{one-word flag: skyscraper = viz 18}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{CPU renders}}`$ `--mp3` `--mp3s51` `--wav` $`\color[RGB]{197,188,187}\textsf{the Sound tab's real output;}`$ $`\color[RGB]{197,188,187}\textsf{mp3s51 adds 7.1 / 5.1 WAVs +}`$ $`\color[RGB]{197,188,187}\textsf{MP3 Surround}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Mouse control}}`$ $`\color[RGB]{197,188,187}\textsf{to horizontal scroll tracks}`$ $`\color[RGB]{197,188,187}\textsf{with rubber banding}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Downsampling integrated with RVQ}}`$ `--downsample 1`, `2` or `4`<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; **`--vec-dim 8`** $`\color[RGB]{197,188,187}\textsf{better results than}`$ `--downsample 2`<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Up to 32 tracks supported}}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; **`--cut SEC`** $`\color[RGB]{197,188,187}\textsf{end the song at the last pattern}`$ $`\color[RGB]{197,188,187}\textsf{boundary by SEC;}`$ `--cap-180` $`\color[RGB]{197,188,187}\textsf{keeps the old 180 s cap}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; **`--verysimplegui`** $`\color[RGB]{197,188,187}\textsf{and}`$ **`--no-scope`** $`\color[RGB]{197,188,187}\textsf{lighter GUIs}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; **`--background`** $`\color[RGB]{197,188,187}\textsf{writes only}`$ `SONG_background.html` $`\color[RGB]{197,188,187}\textsf{a fullscreen backdrop for a}`$ $`\color[RGB]{197,188,187}\textsf{website or a presentation: the visualizer}`$ $`\color[RGB]{197,188,187}\textsf{and the music, no tracker grid or controls,}`$ $`\color[RGB]{197,188,187}\textsf{resizes with the window}`$<br>
 
 Convert any SymMOD, MED, IT, MPTM, XM, S3M, STM, MTM, MOD, M15, NST or WOW module into a ShaderToy shader, complete with visualization and a note/effect overlay view,
 together with oscilloscope and spectrum rendering, fully customizable however you like!
@@ -102,65 +128,6 @@ together with oscilloscope and spectrum rendering, fully customizable however yo
 Examples: <br>
 &nbsp; % ./mod_player.sh beyond.mod --png --viz 6<br>
 &nbsp; % ./mod_player.sh Firestorm.it --no-rvq2 --bitrate hi --viz 3<br>
-
----
-
-## $${\color{deepskyblue}\textsf{🚀 What's new in v2.1}}$$
-
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Fixed slow gfx refresh  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Wired VU meters}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Optimized load time for png and non-png ShaderToy modes  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Improved GUI, fixed crappy gfx card and}`$ $`\color{lightgray}\textsf{driver crashes}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Improved synchronization of visuals to sound  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Symphonie (SymMOD) with soft-synths and}`$ $`\color{lightgray}\textsf{dsp fully supported}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Impulse Tracker (IT) and OpenMPT (MPTM) w/ NNA support  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Fast Tracker II (XM) support}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Scream Tracker 3.xx (S3M and STM) support<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{OctaMED (MED) support}`$<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; MultiTracker (MTM) support<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{ProTracker (MOD and M15), NoiseTracker}`$ $`\color{lightgray}\textsf{(NST) and Mod's Grave (WOW) support}`$<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Rewritten from scratch with individual format loaders to avoid a big mess<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Advanced micro-click removal}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; 3D Surround, Velvet Reverb, Phat Bass, Soft Limiter, FAT4X<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{PNG loader is working, and tested!}`$ `--png` $`\color{lightgray}\textsf{loads from JSON too!}`$<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; RVQ sample compression — 27.7 dB<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Mouse control to horizontal scroll}`$ $`\color{lightgray}\textsf{tracks with rubber banding}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Downsampling integrated with RVQ (`--downsample 1`, `2` or `4`)<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Firefox ShaderToy Unofficial plugin now}`$ $`\color{lightgray}\textsf{imports .json tab structure}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Linear, B-Spline, and Lanczos3 resamplers<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Up to 32 tracks supported}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Data packing optimizations  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Loader optimizations}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; 8 Visualizers backdrop for ShaderToy builds <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; `--shadertoy` $`\color{lightgray}\textsf{mode: no PNG, the whole song plays;}`$ `--ivec4-tables` $`\color{lightgray}\textsf{puts the tables in data tabs (Buffers}`$ $`\color{lightgray}\textsf{A/B/C)}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Compact `_small.json` from every `--shadertoy` build  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Adaptive RVQ bitrate by HF content:}`$ $`\color{lightgray}\textsf{cymbals and hi-hats stay crisp}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Voice codec for long vocal samples  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{SYNTHGRI-LA v2.1 sample modelling:}`$ $`\color{lightgray}\textsf{partials, source-filter and FM patches}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Per-channel gain baked from each channel's loudest note  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Louder ShaderToy Sound: FAT knee at 0.90}`$ $`\color{lightgray}\textsf{+ fixed make-up gain}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; One data PNG per `--png` json: much smaller files  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Click the bottom area to hide the scope,}`$ $`\color{lightgray}\textsf{the tracker or the whole GUI;}`$ `START_VIEW` $`\color{lightgray}\textsf{in Common}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; REC to MP4 with stereo, 7.1, 5.1 or binaural audio  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Binaural headphone mode (SADIE KU100,}`$ $`\color{lightgray}\textsf{3rd-order ambisonics)}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; FSR 1.0 upscaling and adaptive render scale in the HTML player  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{New visualizers: Twister, Nullpunkt,}`$ $`\color{lightgray}\textsf{Melee Island, Crystal}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--help`   <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--png` $`\color{lightgray}\textsf{roll MOD into a PNG for a much faster}`$ $`\color{lightgray}\textsf{load (not supported by ShaderToy yet)}`$<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--viz 0` (low cost backdrop) plus visualizers `1`–`40`  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--vec-dim 8` $`\color{lightgray}\textsf{better results than}`$ `--downsample 2`  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--no-rvq2` faster compile, ~4 dB SNR cost<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--shadertoy` $`\color{lightgray}\textsf{a shadertoy.com build with no PNG}`$ $`\color{lightgray}\textsf{anywhere}`$<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--ivec4-tables` every data table a plain `const ivec4` array (with `--shadertoy`: in data tabs)<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--bitrate-adaptive FLOOR` $`\color{lightgray}\textsf{per-sample bitrate from FLOOR up to}`$ $`\color{lightgray}\textsf{ultra; default ultra, hi with}`$ `--shadertoy`<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--vc` and `--vc-nmr` the voice codec and its quality target<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--modal` $`\color{lightgray}\textsf{SYNTHGRI-LA synth models,}`$ `--only-model` $`\color{lightgray}\textsf{models all it can}`$<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--no-ch-gain` per-channel gain off<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--cut SEC` $`\color{lightgray}\textsf{end the song at the last pattern}`$ $`\color{lightgray}\textsf{boundary by SEC;}`$ `--cap-180` $`\color{lightgray}\textsf{keeps the old 180 s cap}`$<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--wav` render the Sound shader straight to a WAV<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--mp3s51` $`\color{lightgray}\textsf{7.1 / 5.1 WAVs and MP3 Surround}`$<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--export-midi` the notes as a MIDI file<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--verysimplegui` $`\color{lightgray}\textsf{and}`$ `--no-scope` $`\color{lightgray}\textsf{lighter GUIs}`$<br>
 
 ---
 
@@ -235,9 +202,6 @@ The 64K stack-space limit. As shader local-variable usage approaches that ceilin
 
 ## $${\color{plum}\textsf{👋 About the author}}$$
 
-> [!TIP]
-> ☕ Like the project? **Donate via PayPal** to <subband@protonmail.com>
-
 I've been an audio guy my whole life. At 6 years old I was picked from the crowd and told *"you — must do music,"* so from age 6 to 16 I learned piano and music theory. I write small tunes — nothing too amazing, but at least I can call them my own. You can find them on my SoundCloud:
 
 🎧 **https://soundcloud.com/analogintelligence**
@@ -262,8 +226,6 @@ Optional:
   (`xcode-select --install`); `--mp3` also needs `ffmpeg` or `lame`. The shader compilers are in the package.
 - REC 7.1 / 5.1 / binaural tracks: `node` (Node.js) plus what `--mp3` needs.
 - SYNTHGRI-LA's gradient refinement: PyTorch (`.venv/bin/pip install torch`).
-
-Built on macOS (Apple silicon).
 
 ---
 
@@ -388,30 +350,13 @@ row seek.
   with the chosen resampler. IT songs in `--png` builds play on the NNA engine: a per-tick table of voices (New Note
   Actions, envelopes, fadeout) baked at build time.
 - DSP: 3D surround, the FAT soft knee, per-channel gain.
-- The Image tab draws the tracker grid, the oscilloscope / spectrum and the visualizer behind them.
+- Buffer D draws the tracker grid, the oscilloscope / spectrum and the visualizer behind them; the Image tab
+  shows Buffer D. Buffer A follows the song for the scope, the spectrum and the player state.
 - The HTML player runs the same shaders in WebGL and adds the headphone FX, REC and FSR upscaling.
 
 ---
 
 ## $${\color{tomato}\textsf{🔬 Technical details}}$$
-
-### MOD format
-
-ProTracker MOD files contain:
-
-- 31 sample slots (8-bit signed PCM)
-- 4-channel pattern data
-- Up to 128 pattern positions
-- 64 rows per pattern
-- Effects: arpeggio, portamento, vibrato, etc.
-
-### Sample-rate conversion
-
-Amiga uses period-based timing:
-
-$$\text{Playback Rate} = \frac{7\,093\,789.2}{\text{period} \times 2}$$
-
-Middle C (period 428) ≈ **8287 Hz**.
 
 ### Data format
 
@@ -434,51 +379,6 @@ Middle C (period 428) ≈ **8287 Hz**.
 > - Big songs compile slowly in embedded (`--shadertoy`) mode and can crash weak drivers (see the warning above)
 > - MED: synth / hybrid instruments play without their synth sequences; MTM: MultiTracker's speed/tempo reset rule is not carried
 > - `--modal-it` (SYNTHGRI-LA on IT and SymMOD) is experimental
-
----
-
-## $${\color{orchid}\textsf{💻 Example: playing your MOD}}$$
-
-The Sound tab of an IT song in a `--png` build (the NNA engine), shortened: the fade-in ramp and the filter fields
-are left out.
-
-```glsl
-vec2 mainSound(int samp, float time){
-    if (samp < 0) return vec2(0.0);
-    if (getU32(0) != NNA_MAGIC) return vec2(0.0);          // PNG not ready / bad blob
-    int T = samp / NNA_TICK_SAMP;                           // the tick this sample is in
-    if (T >= NNA_N_TICKS) return vec2(0.0);                 // the song is over
-    int rel = samp - T * NNA_TICK_SAMP;                     // offset inside the tick
-    int r0 = getU32(NNA_IDX + T*4);                         // this tick's voices: records r0 .. r1-1
-    int r1 = getU32(NNA_IDX + (T+1)*4);
-    float L = 0.0, R = 0.0;
-    for (int r = r0; r < r1; r++){
-        int rb  = NNA_REC + r*12;                           // 12 bytes per voice record
-        int cur = getU32(rb);                               // sample position at the tick start
-        int hf  = getU32(rb+4);                             // sample handle | frequency
-        int vp  = getU32(rb+8);                             // volume | pan | flags
-        int handle = (hf >> 24) & 0xFF;
-        int freq   = hf & 0xFFFFFF;
-        int vol    = (vp >> 8) & 0xFF;
-        int pan    = vp & 0xFF;
-        int sb      = NNA_SMPTAB + handle*16;               // the sample's table entry
-        int po      = getU32(sb);
-        int length  = getU32(sb+4);
-        int rep_pt  = getU32(sb+8);
-        int rlf     = getU32(sb+12);
-        int rep_len = rlf & 0xFFFFFF;
-        bool bidi   = (rlf & 0x1000000) != 0;
-        if (length <= 0) continue;
-        int step  = (freq * 4096) / NNA_SR + ((vp >> 31) & 1);
-        float s  = nnaFetch(po, length, rep_pt, rep_len, bidi, cur + rel * step);
-        float g  = float(vol) * (1.0/4096.0);
-        float pr = float(pan) * (1.0/256.0);
-        L += s * g * (1.0 - pr);
-        R += s * g * pr;
-    }
-    return vec2(L, R) * 8.0;
-}
-```
 
 ---
 
@@ -513,6 +413,15 @@ vec2 mainSound(int samp, float time){
 ---
 
 ## $${\color{dodgerblue}\textsf{🛠️ Advanced usage}}$$
+
+### Default settings
+
+Every build starts with these (the first line of `--help`):
+
+```bash
+--view 3 --upsample 2 --declip-ai --wide --dealias --beats --vlc-mix --bwe \
+--mids 0.8 --auto-center --fx soundfield --binaural
+```
 
 ### Sample quality and size
 
