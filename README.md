@@ -18,7 +18,8 @@
 ![NST](https://img.shields.io/badge/NST-NoiseTracker-6d8a9c?style=flat-square)
 ![WOW](https://img.shields.io/badge/WOW-Mod%27s%20Grave-8e44ad?style=flat-square)
 
-$${\Large\color[RGB]{184,170,156}\textsf{SymMOD, MED, IT, MPTM, XM, S3M, STM, MTM, MOD, M15, NST and WOW player engine - now with Synthgri-la AI}}$$
+$${\Large\color[RGB]{184,170,156}\textsf{SymMOD, MED, IT, MPTM, XM, S3M, STM, MTM, MOD, M15, NST and WOW}}$$
+$${\Large\color[RGB]{184,170,156}\textsf{player engine - now with Synthgri-la AI}}$$
 $${\Large\color{lightgray}\textsf{that replaces samples with soft-synth models that mimic samples in the mod}}$$
 $${\Large\color[RGB]{184,170,156}\textsf{and renders into standalone HTML page and ShaderToy shader}}$$
 $${\Large\color{lightgray}\textsf{w/ 5.1 and 7.1 Surround sound VBAP360 mixer}}$$
@@ -30,7 +31,7 @@ $${\LARGE\color{deepskyblue}\textsf{🎬 Live demo}}$$
 
 https://github.com/user-attachments/assets/14213d1d-1a07-40e6-b30e-4db7a50b8cd8
 
-<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>$`{\color{orange}\pmb{\textsf{DigitalInnovations.mod}}}`$ <samp>• <a href="https://www.shadertoy.com/view/7cffzj">shadertoy.com/view/7cffzj</a></samp>
+<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>$`{\color{orange}\pmb{\textsf{MOD2GLSL v2.1}}}`$ <samp>• <a href="https://www.shadertoy.com/view/7cffzj">shadertoy.com/view/7cffzj</a></samp>
 
 </div>
 
