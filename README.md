@@ -1,6 +1,6 @@
 <div align="center">
 
-# $${\color{cyan}{\Huge\textsf{🎵 MOD2GLSL v2.0}}\ {\Large\textsf{🎵}}}$$
+# $${\color{cyan}{\Large\textsf{🎵 MOD2GLSL v2.0}}\ {\Huge\textsf{🎵}}}$$
 ![Version](https://img.shields.io/badge/version-2.0-orange?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square&logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-ShaderToy%20%2B%20HTML-7e57c2?style=flat-square)
