@@ -31,7 +31,7 @@ $${\LARGE\color{deepskyblue}\textsf{🎬 Live demo}}$$
 
 https://github.com/user-attachments/assets/14213d1d-1a07-40e6-b30e-4db7a50b8cd8
 
-<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>$`{\color{orange}\pmb{\textsf{DigitalInnovations.MOD}}}`$ <samp>• <a href="https://www.shadertoy.com/view/7cffzj">shadertoy.com/view/7cffzj</a></samp>
+<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>$`{\color{orange}\pmb{\textsf{Digital-Innovations.MOD}}}`$ <samp>• <a href="https://www.shadertoy.com/view/7cffzj">shadertoy.com/view/7cffzj</a></samp>
 
 </div>
 
@@ -109,18 +109,16 @@ Examples: <br>
 
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Fixed slow gfx refresh  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Wired VU meters}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; NoiseTracker (NST), Soundtracker (M15) and Mod's Grave (WOW, 8 channels) support  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{OpenMPT (MPTM) support}`$  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Optimized load time for png and non-png ShaderToy modes  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Improved GUI, fixed crappy gfx card and}`$ $`\color{lightgray}\textsf{driver crashes}`$  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Improved synchronization of visuals to sound  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Symphonie (SymMOD) with soft-synths and}`$ $`\color{lightgray}\textsf{dsp fully supported}`$  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Impulse Tracker (IT) w/ NNA support  <br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Fast Tracker II (XM) support is working}`$ $`\color{lightgray}\textsf{solid!}`$  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Impulse Tracker (IT) and OpenMPT (MPTM) w/ NNA support  <br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Fast Tracker II (XM) support}`$  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Scream Tracker 3.xx (S3M and STM) support<br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{OctaMED (MED) support}`$<br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; MultiTracker (MTM) support<br>
-$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{ProTracker (MOD and M15) support}`$<br>
+$\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{ProTracker (MOD and M15), NoiseTracker}`$ $`\color{lightgray}\textsf{(NST) and Mod's Grave (WOW) support}`$<br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Rewritten from scratch with individual format loaders to avoid a big mess<br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Advanced micro-click removal}`$  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; 3D Surround, Velvet Reverb, Phat Bass, Soft Limiter, FAT4X<br>
