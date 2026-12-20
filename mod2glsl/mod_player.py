@@ -3367,6 +3367,30 @@ def _deunroll_pixel(src):
     return src
 
 
+_DEUN_ST_HDR = ('#ifndef DEUN_Z\n'
+                '#define DEUN_Z min(iFrame, 0)   // runtime 0 the compiler cannot fold: the big loops below stay rolled (user 12-20, '
+                '"not compiling on Windows": ANGLE\'s Direct3D compiler unrolled them); #define DEUN_Z 0 in Common = as before\n'
+                '#endif\n')
+
+
+def _deunroll_st(code):
+    """Keep the big VISUAL loops rolled (user 12-20: "This monster is not compiling on Windows", "forgot to deunroll?").
+    Windows browsers compile WebGL through ANGLE into Direct3D's FXC, which unrolls constant-bound loops: viz 25's scene
+    (_v25STEPS 88 raymarch steps, _v25CARSTEPS 192, _v25TSTEPS 56, _v25ARCHN 9 arches x _v25NLED 16 LEDs, ...) and the
+    HUD's tracker grid (NUM_CHANNELS x 24 rows) blew up into a shader too big to compile in time. Their bounds get
+    "+ DEUN_Z" (min(iFrame, 0), defined at the top of the tab behind #ifndef). Same loops, same counts; none of them
+    holds a texture() call (implicit LOD), so FXC can keep them rolled. Idempotent. Returns (code, loops changed)."""
+    import re as _re_du
+    c, n1 = _re_du.subn(r'(\bfor\s*\(\s*int\s+(\w+)\s*=\s*[^;]*;\s*\2\s*<=?\s*)'
+                        r'(_v25(?:STEPS|CARSTEPS|TSTEPS|NLED|ARCHN|NB|RESPN)|NUM_CHANNELS)(\s*;)',
+                        lambda m: m.group(1) + '(' + m.group(3) + ' + DEUN_Z)' + m.group(4), code)
+    c, n2 = _re_du.subn(r'(\bfor\s*\(\s*int\s+rb\s*=\s*0\s*;\s*rb\s*<\s*)(24)(\s*;)',
+                        lambda m: m.group(1) + '(24 + DEUN_Z)' + m.group(3), c)
+    if n1 + n2 and '#define DEUN_Z' not in c:
+        c = _DEUN_ST_HDR + c
+    return c, n1 + n2
+
+
 def _inject_lut(src, mod, num_channels):
     """--lut: replace the O(128) backward trigger scan with an O(log) lookup into a
     precomputed per-channel trigger list (binary search). EXPERIMENTAL / opt-in.
@@ -10059,6 +10083,13 @@ def _st_noskip_fixes(shader, maxw=820.0, scene_split=True):
             n += k
     if n:
         notes.append(f'SR_DIV from iFrameRate ({n}x)')
+    _ndu = 0
+    for p in rps:   # user 12-20 ("not compiling on Windows", "forgot to deunroll?"): the big scene / HUD loops stay rolled
+        if p.get('type') in ('image', 'buffer'):
+            p['code'], _k = _deunroll_st(p.get('code', ''))
+            _ndu += _k
+    if _ndu:
+        notes.append(f'{_ndu} big scene / HUD loops kept rolled (DEUN_Z, for Windows / ANGLE)')
     if not scene_split:
         return notes
     byname = {p.get('name'): p for p in rps}
@@ -27612,6 +27643,7 @@ void mainImage(out vec4 O, vec2 C) {
 
     image_glsl = _harden_array_oob(image_glsl)
     image_glsl = _deunroll_pixel(image_glsl)   # per-pixel getNote synth loops
+    image_glsl = _deunroll_st(image_glsl)[0]   # the big viz 25 scene / HUD loops stay rolled (user 12-20: Windows)
     with open(output_file.replace('.glsl', '_image.glsl'), 'w') as f:
         f.write(image_glsl)
 
@@ -31690,7 +31722,7 @@ def main():
                              'Restores the body that --bwe\'s added air masks. JS biquad, zero GPU.')
     parser.add_argument('--fx', dest='fx_mode_name', choices=['off', 'maxi', 'soundfield', 'binaural'], default=None,
                         help='Startup headphone-FX mode of the emitted player/island (default maxi; the default '
-                             'recipe gives binaural since 2026-12-17). soundfield = expander \u2192 headphones \u2192 '
+                             'recipe gives soundfield since 2026-12-20, binaural from 12-17 to 12-19). soundfield = expander \u2192 headphones \u2192 '
                              'maximizer; off = true bypass; binaural = the page plays its binaural track (--binaural, '
                              'also in the recipe) from the start, the synth under it in soundfield; a page without the '
                              'track starts in soundfield. The page URL can say ?bin=0 (start without it) or ?bin=1.')
@@ -31947,7 +31979,7 @@ def main():
                              'const arrays >1024 elements 4-wide into <=1024-element chunks with '
                              'accessors (fixes error C5041 "possibly large array") and trim float '
                              'literals for faster compiles. Off by default.')
-    parser.add_argument('--view', dest='view', type=int, default=0, metavar='N',
+    parser.add_argument('--view', dest='view', type=int, default=3, metavar='N',
                         help='Startup view: 0 = oscilloscope, 1 = spectrum, '
                              '2 = collapsed (channel VU meters drop to the bottom), 3 = no tracker grid, '
                              '4 = the visualizer alone (3-4: tracker builds). Written to the Common tab as START_VIEW. '
@@ -32032,7 +32064,7 @@ def main():
                              'a rebuild of the same song with the same mixer keeps the files. surround_rec.py')
     parser.add_argument('--binaural', dest='binaural', action='store_true', default=False,
                         help='Also make a binaural (headphone) stereo version of the 7.1 mix (in the default recipe '
-                             'since 2026-12-17, with --fx binaural; --no-binaural leaves it out): its 8 '
+                             'since 2026-12-17; pages open on soundfield since 2026-12-20, binaural from the FX menu or ?bin=1; --no-binaural leaves it out): its 8 '
                              'lanes as 3rd-order ambisonics at their speaker angles, decoded with the SADIE KU100 head '
                              'filters (University of York, as embedded in Google Omnitone; Apache-2.0). The player '
                              'page\'s REC menu then lists "AAC binaural" (PAGE_recbin.js next to the page: AAC 320 '
@@ -32303,8 +32335,9 @@ def main():
             # FULL-GUI builds (the default since 2026-08-29) start with the OSCILLOSCOPE visible
             # ("and no oscillo view spectrum" — view 3 hid the strip entirely); the compact-strip
             # builds keep the old collapsed default. Click the scope area to cycle live either way.
-            (('--view', '0' if not any(f in sys.argv for f in ('--simplegui', '--verysimplegui', '--simple-gui', '--very-simple-gui'))
-                        else '3'), ('--view',)),
+            # user 2026-12-20 ("make --view 3 default"): every build opens on view 3 (oscilloscope strip, no tracker
+            # grid; until 12-19 full-GUI builds opened on 0, the compact-strip builds on 3). --view N as before.
+            (('--view', '3'), ('--view',)),
             (('--upsample', '2'), ('--upsample', '--no-dsp')),
             ('--declip-ai',     ('--declip-ai', '--declip', '--no-declip', '--no-dsp')),
             # --xbass NO LONGER INJECTED. The shader stage is an 8-tap decimated
@@ -32331,7 +32364,9 @@ def main():
             # start on the 🎧 'binaural' choice (soundfield under it; soundfield when a page has no track),
             # and every build makes the track (PAGE_recbin.js, ~3 MB a minute of song, ~10 s). --fx X /
             # --no-binaural: as before.
-            (('--fx', 'binaural'), ('--fx', '--no-dsp')),
+            # user 2026-12-20 ("soundfield not binaural"): pages open on soundfield. The track is still made
+            # (--binaural below): binaural stays in the FX menu, PAGE.html?bin=1 opens on it.
+            (('--fx', 'soundfield'), ('--fx', '--no-dsp')),
             ('--binaural',      ('--binaural', '--no-binaural', '--no-dsp', '--no-rec-surround')),
         ]
         _def_on, _def_off = [], []
@@ -42774,7 +42809,8 @@ function _fdkStartWorker(opt){
     setTimeout(function(){URL.revokeObjectURL(url);},30000);
   });
 }
-window.gAudioCodec=(function(){try{var v=localStorage.getItem("gAudioCodec");return (v==="alac"||v==="aac71"||v==="aac51"||(v==="aacbin"&&REC_SURR&&REC_SURR.bin))?v:"aac";}catch(_e){return "aac";}})();
+var REC_CODEC_DEF=(REC_SURR&&REC_SURR.build)?"aac51":"aac";   /* user 2026-12-20: REC starts on AAC 5.1 (AAC 320 stereo when the page has no 5.1 file); the pick is kept under gAudioCodec2, so a pick stored before 12-20 does not hide it */
+window.gAudioCodec=(function(){try{var v=localStorage.getItem("gAudioCodec2");return (v==="aac"||v==="alac"||v==="aac71"||v==="aac51"||(v==="aacbin"&&REC_SURR&&REC_SURR.bin))?v:REC_CODEC_DEF;}catch(_e){return REC_CODEC_DEF;}})();
 var acodecBtn=document.getElementById("acodec");
 var _AC_LABEL={aac:"AAC",alac:"ALAC",aac71:"AAC 7.1",aac51:"AAC 5.1",aacbin:"BINAURAL"};
 function _updAcodec(){if(acodecBtn)acodecBtn.innerHTML=(_AC_LABEL[window.gAudioCodec]||"AAC")+'<span class="car">&#9662;</span>';}
@@ -42821,12 +42857,12 @@ function _acOpen(){
 }
 function _acPick(v){
   var prev=window.gAudioCodec;
-  window.gAudioCodec=v;try{localStorage.setItem("gAudioCodec",v);}catch(_e){}_updAcodec();
+  window.gAudioCodec=v;try{localStorage.setItem("gAudioCodec2",v);}catch(_e){}_updAcodec();
   if(v==="aac71"||v==="aac51"||v==="aacbin"){var l=v.slice(3);log("recording audio: "+_surrName(l)+" - loading the track ...");
     _recSurrLoad(l).then(function(t){if(window.gAudioCodec!==v)return;if(acodecBtn)acodecBtn.title="REC audio: "+_surrName(l)+" "+Math.round(t.bitrate/1000)+" kbps, the build's surround mix ("+t.song+"), cut to the take";
         log("recording audio: "+_surrName(l)+" "+Math.round(t.bitrate/1000)+" kbps, "+t.ch+" ch (the build's surround mix, no FX / volume)");},
       function(e){var m=String((e&&e.message)||e);log(m);showErr(m);setTimeout(function(){if(errEl.textContent===m)showErr("");},12000);
-        if(window.gAudioCodec===v){window.gAudioCodec=(prev===v?"aac":prev);try{localStorage.setItem("gAudioCodec",window.gAudioCodec);}catch(_e){}_updAcodec();}});
+        if(window.gAudioCodec===v){window.gAudioCodec=(prev===v?"aac":prev);try{localStorage.setItem("gAudioCodec2",window.gAudioCodec);}catch(_e){}_updAcodec();}});
     return;}
   if(acodecBtn)acodecBtn.title="REC audio: AAC 320 stereo / ALAC stereo / AAC 7.1 / AAC 5.1 (click for the menu)";
   log("recording audio: "+(v==="alac"?"ALAC (lossless, via ffmpeg)":"AAC "+REC_AAC_KBPS+" kbps ("+(_fdkOn()?"FDK AAC encoder in the page, no ffmpeg":"the browser's WebCodecs, no ffmpeg")+")"));
