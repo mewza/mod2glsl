@@ -19,10 +19,10 @@
 ![WOW](https://img.shields.io/badge/WOW-Mod%27s%20Grave-8e44ad?style=flat-square)
 
 $${\Large\color[RGB]{184,170,156}\textsf{SymMOD, MED, IT, MPTM, XM, S3M, STM, MTM, MOD, M15, NST and WOW}}$$
-$${\Large\color[RGB]{184,170,156}\textsf{player engine - now with Synthgri-la AI}}$$
-$${\Large\color{lightgray}\textsf{that replaces samples with soft-synth models that mimic samples in the mod}}$$
-$${\Large\color[RGB]{184,170,156}\textsf{and renders into standalone HTML page and ShaderToy shader}}$$
-$${\Large\color{lightgray}\textsf{w/ 5.1 and 7.1 Surround sound VBAP360 mixer}}$$
+$${\Large\color{lightgray}\textsf{player engine - now with Synthgri-la AI that replaces samples with}}$$
+$${\Large\color[RGB]{184,170,156}\textsf{soft-synth models that mimic samples in the mod and renders}}$$
+$${\Large\color{lightgray}\textsf{into standalone HTML page and ShaderToy shader w/}}$$
+$${\Large\color[RGB]{184,170,156}\textsf{5.1 and 7.1 Surround sound VBAP360 mixer}}$$
 $${\Large\color{dimgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 <a href="https://www.paypal.com/ncp/payment/N3NBQH7E3C29N"><img src="https://github.com/user-attachments/assets/edd57a66-322f-405d-ab82-922c6897f238" alt="Donate Now" width="186" height="42"></a><br>
