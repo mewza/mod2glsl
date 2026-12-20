@@ -16,7 +16,7 @@ $${\Large\color{orange}\textsf{plus a standalone single page HTML player}}$$$${\
 
 ## $${\color{cyan}\textsf{📖 Overview}}$$
 
-`mod_player.sh` converts mod files into HTML and ShaderToy presentations that you can load with ShaderToy plug-in via JSON. It supports two modes --png embedding a mod into PNG encapsulation or embedding into the code for shadertoy.com builds use --shadertoy CLI parameter to build most efficient builds which will produce json files that you can import with ShaderToy plug-in, I made a compatible build for current shadertoy website which works today but it may stop working if they change website, here's FireFox build for you which works as fo today Dec 19, 2026 https://github.com/mewza/shadertoy_plugin
+`mod_player.sh` converts mod files into standalone self-containing HTML page and ShaderToy JSON exported presentations that you can load with ShaderToy plug-in. It supports two modes --png embedding a mod into PNG encapsulation or embedding into the code for shadertoy.com builds use --shadertoy CLI parameter to build most efficient builds which will produce json files that you can import with ShaderToy plug-in, I made a compatible build for current shadertoy website which works today but it may stop working if they change website, here's FireFox build for you which works as fo today Dec 19, 2026 https://github.com/mewza/shadertoy_plugin
 
 ## $${\color{yellow}\textsf{✨ Features}}$$
 
