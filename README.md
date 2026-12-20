@@ -87,7 +87,7 @@ $\color{limegreen}\textsf{+}$ &nbsp; Added `--no-rvq2` — faster compile, ~4 dB
 
 https://github.com/user-attachments/assets/14213d1d-1a07-40e6-b30e-4db7a50b8cd8
 
-*BEYOND_MUSIC.MOD rendered through GLSL MOD Player v1.52*
+*SKYSCRAPER.S3M rendered through MOD2GLSL v2.0*
 
 </div>
 ---
