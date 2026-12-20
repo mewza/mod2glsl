@@ -58,10 +58,13 @@ Examples: <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Optimized load time for png and non-png ShaderToy modes**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Improved GUI, fixed crappy gfx card and driver crashes**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Improved synchronization of visuals to sound**  <br>
-$\color{limegreen}\textsf{+}$ &nbsp; **Impulse Tracker (IT) w/ NNA support (may still have bugs)**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Symphonie (SymMOD) with soft-synths and dsp fully supported**  <br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Impulse Tracker (IT) w/ NNA support**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Fast Tracker II (XM) support is working solid!**  <br>
-$\color{limegreen}\textsf{+}$ &nbsp; **Scream Tracker 3.xx (S3M) support is solid!**<br>
-$\color{limegreen}\textsf{+}$ &nbsp; **Amiga ProTracker (MOD) support is solid**<br>
+$\color{limegreen}\textsf{+}$ &nbsp; **Scream Tracker 3.xx (S3M and STM) support**<br>
+$\color{limegreen}\textsf{+}$ &nbsp; **OktaMED (MED) support**<br>
+$\color{limegreen}\textsf{+}$ &nbsp; **MultiTracker (MTM) support**<br>
+$\color{limegreen}\textsf{+}$ &nbsp; **ProTracker (MOD and M15) support**<br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Rewritten from scratch with individual format loaders to avoid a big mess**<br>
 $\color{limegreen}\textsf{+}$ &nbsp; **Avanced micro-click removal**  <br>
 $\color{limegreen}\textsf{+}$ &nbsp; **3D Surround, Velvet Reverb, Phat Bass, Soft Limiter, FAT4X**<br>
