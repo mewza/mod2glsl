@@ -386,37 +386,48 @@ row seek.
 
 ---
 
-## $${\color{coral}\textsf{🎛️ MOD effects reference}}$$
+## $${\color{coral}\textsf{🎛️ IT effects reference}}$$
+
+How each build plays IT commands; MPTM, SymMOD, MED, STM and MTM songs load as IT. ✓ supported · ≈ approximate · – not supported
 
 <div align="center">
 
-| Code  | Effect |
-|-------|---|
-| `0xy` | Arpeggio |
-| `1xx` | Portamento up |
-| `2xx` | Portamento down |
-| `3xx` | Tone portamento |
-| `4xy` | Vibrato |
-| `5xy` | Tone portamento + volume slide |
-| `6xy` | Vibrato + volume slide |
-| `7xy` | Tremolo |
-| `8xx` | Set panning |
-| `9xx` | Set sample offset |
-| `Axy` | Volume slide |
-| `Bxx` | Position jump |
-| `Cxx` | Set volume |
-| `Dxx` | Pattern break |
-| `E1x` / `E2x` | Fine portamento up / down |
-| `E3x` / `E4x` / `E7x` | Glissando / vibrato waveform / tremolo waveform |
-| `E5x` | Set finetune |
-| `E6x` | Pattern loop |
-| `E9x` | Retrigger |
-| `EAx` / `EBx` | Fine volume slide up / down |
-| `ECx` / `EDx` | Note cut / note delay |
-| `EEx` | Pattern delay |
-| `Fxx` | Set speed/tempo |
+| Command | Effect | `--png` (default) | `--shadertoy` |
+|---|---|:-:|:-:|
+| `Axx` | Set speed | ✓ | ✓ |
+| `Bxx` | Jump to order | ✓ | ≈ |
+| `Cxx` | Break to row | ✓ | ≈ |
+| `Dxy` | Volume slide, fine `DxF` / `DFx` | ✓ | ✓ |
+| `Exx` / `Fxx` | Pitch slide down / up | ✓ | ≈ |
+| `Gxx` | Tone portamento | ✓ | ≈ |
+| `Hxy` | Vibrato | ✓ | ≈ |
+| `Ixy` | Tremor | ✓ | – |
+| `Jxy` | Arpeggio | ✓ | ✓ |
+| `Kxy` | Vibrato + volume slide | ✓ | ✓ |
+| `Lxy` | Tone portamento + volume slide | ✓ | ✓ |
+| `Mxx` | Set channel volume | ✓ | – |
+| `Nxy` | Channel volume slide | ✓ | – |
+| `Oxx` | Sample offset | ✓ | ✓ |
+| `Pxy` | Panning slide | ✓ | – |
+| `Qxy` | Retrigger | ✓ | – |
+| `Rxy` | Tremolo | ✓ | ✓ |
+| `S8x` | Set panning | ✓ | – |
+| `SCx` | Note cut | ✓ | ✓ |
+| `SDx` | Note delay | ✓ | ≈ |
+| `Txx` | Set tempo | ✓ | ✓ |
+| `T0x` / `T1x` | Tempo slide | ≈ | – |
+| `Uxy` | Fine vibrato | ✓ | – |
+| `Vxx` | Set global volume | ✓ | – |
+| `Wxy` | Global volume slide | ✓ | – |
+| `v00`–`v64` | Volume column: set volume | ✓ | ✓ |
+| `p00`–`p64` | Volume column: set panning | ✓ | – |
+| `g` | Volume column: tone portamento | ≈ | – |
+| `h` | Volume column: vibrato depth | ✓ | – |
+| `===` / `^^^` | Note off / note cut | ✓ | – |
 
 </div>
+
+Not supported in either build: `SBx` pattern loop, `SEx` pattern delay, `S0x`–`S7x` / `S9x` / `SAx` / `SFx`, `Xxx` panning, `Yxy` panbrello, `Zxx` MIDI macro, volume-column slides `a`–`f`, `~~~` note fade.
 
 ---
 
