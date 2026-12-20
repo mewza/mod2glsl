@@ -1,6 +1,14 @@
 <div align="center">
 
 # $${\Huge\color{cyan}\textsf{🎵 MOD2GLSL v2.0}}$$
+![Version](https://img.shields.io/badge/version-1.75-orange?style=flat-square)
+![Python](https://img.shields.io/badge/python-3.x-blue?style=flat-square&logo=python&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-ShaderToy-7e57c2?style=flat-square)
+![License](https://img.shields.io/badge/license-non--commercial-green?style=flat-square)
+![MOD](https://img.shields.io/badge/MOD-ProTracker-ff69b4?style=flat-square)
+![IT](https://img.shields.io/badge/IT-ImpulseTracker-blueviolet?style=flat-square)
+![XM](https://img.shields.io/badge/XM-FastTracker2-orange?style=flat-square)
+![S3M](https://img.shields.io/badge/S3M-ScreamTracker3-1ca7c0?style=flat-square)
 
 $${\Large\color{orange}\textsf{SymMOD, IT, XM, S3M, MTM, MOD Player for HTML and ShaderToy}}$$
 $${\Large\color{orange}\textsf{plus a standalone single page HTML player}}$$$${\small\color{lightgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
@@ -32,16 +40,6 @@ $\color{orange}\blacklozenge$ &nbsp; **Tracker style UI** — pattern grid, osci
 $\color{orange}\blacklozenge$ &nbsp; **Full output bundle** — HTML player + JSON import w/ ShaderToy plugin or 4 ShaderToy tabs + PNG + paste instructions<br>
 $\color{orange}\blacklozenge$ &nbsp; **`--use-png`** — fast-compile alternative, raw 8-bit samples via texelFetch<br>
 $\color{orange}\blacklozenge$ &nbsp; **`--no-rvq2`** — single-stage RVQ, ~33% smaller Sound, ~4 dB SNR cost<br>
-
-![Version](https://img.shields.io/badge/version-1.75-orange?style=flat-square)
-![Python](https://img.shields.io/badge/python-3.x-blue?style=flat-square&logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-ShaderToy-7e57c2?style=flat-square)
-![License](https://img.shields.io/badge/license-non--commercial-green?style=flat-square)
-![MOD](https://img.shields.io/badge/MOD-ProTracker-ff69b4?style=flat-square)
-![IT](https://img.shields.io/badge/IT-ImpulseTracker-blueviolet?style=flat-square)
-![XM](https://img.shields.io/badge/XM-FastTracker2-orange?style=flat-square)
-![S3M](https://img.shields.io/badge/S3M-ScreamTracker3-1ca7c0?style=flat-square)
-
 
 Convert any MOD, S3M, XM, or IT into a ShaderToy shader, complete with visualization and a note/effect overlay view,
 together with oscilloscope and spectrum rendering, fully customizable however you like!
