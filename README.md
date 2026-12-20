@@ -117,6 +117,7 @@ The 64K stack-space limit. As shader local-variable usage approaches that ceilin
 ### Command-line reference
 
 ```text
+mod2glsl_package % ./mod_player.sh --help
 ⚙️  defaults: --view 0 --upsample 2 --declip-ai --wide --dealias --beats --vlc-mix --bwe --mids 0.8 --auto-center --fx binaural --binaural
 usage: mod_player.py [-h] [--bamboo-verb] [--aura] [--wide] [--declip] [--declip-ai] [--no-declip] [--bwe [AMT]]
                      [--upsample N] [--16bit] [--inst-pan INST:PAN[,INST:PAN...]] [--pan CH PAN] [--sep [AMT]]
