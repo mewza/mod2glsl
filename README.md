@@ -85,8 +85,7 @@ $\color{limegreen}\textsf{+}$ &nbsp; Added `--no-rvq2` — faster compile, ~4 dB
 
 ### 🎬 Video capture of resulted shader
 
-
-https://github.com/user-attachments/assets/3efaaa36-0cee-4232-8ef23efaaa36-0cee-4232-8ef2-6667286f847c-6667286f847c
+https://github.com/user-attachments/assets/14213d1d-1a07-40e6-b30e-4db7a50b8cd8
 
 *BEYOND_MUSIC.MOD rendered through GLSL MOD Player v1.52*
 
