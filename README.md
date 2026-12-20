@@ -82,7 +82,7 @@ Examples: <br>
 
 ---
 
-## $${\color{limegreen}\textsf{🆕 What's new in v2.0}}$$
+## $${\color{limegreen}\textsf{🚀 What's new in v2.0}}$$
 
 $\color{limegreen}{\tiny\blacksquare}$ &nbsp; `Optimized load time for png and non-png ShaderToy modes`  <br>
 $\color{limegreen}{\tiny\blacksquare}$ &nbsp; `Improved GUI, fixed crappy gfx card and driver crashes`  <br>
