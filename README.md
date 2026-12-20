@@ -10,7 +10,7 @@ $${\Large\color{orange}\textsf{plus a standalone single page HTML player}}$$$${\
 <img width="60%" alt="image" src="https://github.com/user-attachments/assets/86155e20-4af6-4b49-9fa2-d61f27df76e7" />
 </p>
 <p align="center">
-<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>SATELLITE.S3M</b> • <a href="https://www.shadertoy.com/view/7XjGD3">shadertoy.com/view/7XjGD3</a></samp><br>
+<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>SKYSCRAPER.S3M</b> • <a href="https://www.shadertoy.com/view/NfXfRS">shadertoy.com/view/NfXfRS</a></samp><br>
 </p>
 </div>
 
