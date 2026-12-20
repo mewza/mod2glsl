@@ -35,35 +35,6 @@ https://github.com/user-attachments/assets/14213d1d-1a07-40e6-b30e-4db7a50b8cd8
 
 </div>
 
-## $${\color{cyan}\textsf{📖 Overview}}$$
-
-`mod_player.sh` converts mod files into a standalone, self-contained HTML page and a ShaderToy JSON that you load
-with the [ShaderToy plug-in](https://github.com/mewza/shadertoy_plugin). It has two modes:
-
-- **`--png`** (the default): the mod is embedded in a PNG.
-- **`--shadertoy`**: the mod is embedded in the code, for shadertoy.com. These are the most efficient builds: a JSON
-  that you import with the ShaderToy plug-in.
-
-I made a plug-in build that works with the current shadertoy.com website (it may stop working if they change the
-website). Here's the Firefox build, working as of today, Dec 19, 2026: https://github.com/mewza/shadertoy_plugin
-
-**Supported formats (12):** `.symmod` / `.med` (`.mmd0`–`.mmd3` / `.mmdc`) / `.it` / `.mptm` / `.xm` / `.s3m` / `.stm` / `.mtm` / `.mod` / `.m15` / `.nst` / `.wow`
-
-| Extension | Format |
-|---|---|
-| `.symmod` | Symphonie (SymMOD) |
-| `.med` `.mmd0`–`.mmd3` `.mmdc` | MED / OctaMED |
-| `.it` | Impulse Tracker |
-| `.mptm` | OpenMPT (read as IT) |
-| `.xm` | FastTracker 2 |
-| `.s3m` | Scream Tracker 3 |
-| `.stm` | Scream Tracker 2 |
-| `.mtm` | MultiTracker |
-| `.mod` | ProTracker |
-| `.m15` | 15-instrument Soundtracker |
-| `.nst` | NoiseTracker |
-| `.wow` | Mod's Grave (8 channels) |
-
 ## $${\color{deepskyblue}\textsf{🚀 What's new in v2.1}}$$
 
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Fixed sluggish gfx refresh rate  <br>
@@ -80,6 +51,41 @@ $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Voice codec for long vocal sampl
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{SYNTHGRI-LA v2.1 sample modelling:}`$ $`\color{lightgray}\textsf{partials, source-filter and FM patches}`$  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; Added `--mp3s51` 7.1 / 5.1 WAVs and MP3 Surround  <br>
 $\color{deepskyblue}{\tiny\blacksquare}$ &nbsp; $`\color{lightgray}\textsf{Added}`$ `--export-midi` $`\color{lightgray}\textsf{the notes as a MIDI file}`$  <br>
+
+---
+
+## $${\color{cyan}\textsf{📖 Overview}}$$
+
+`mod_player.sh` converts mod files into a standalone, self-contained HTML page and a ShaderToy JSON that you load
+with the [ShaderToy plug-in](https://github.com/mewza/shadertoy_plugin). It has two modes:
+
+- **`--png`** (the default): the mod is embedded in a PNG.
+- **`--shadertoy`**: the mod is embedded in the code, for shadertoy.com. These are the most efficient builds: a JSON
+  that you import with the ShaderToy plug-in.
+
+I made a plug-in build that works with the current shadertoy.com website (it may stop working if they change the
+website). Here's the Firefox build, working as of today, Dec 19, 2026: https://github.com/mewza/shadertoy_plugin
+
+**Supported formats (12):** `.symmod` / `.med` (`.mmd0`–`.mmd3` / `.mmdc`) / `.it` / `.mptm` / `.xm` / `.s3m` / `.stm` / `.mtm` / `.mod` / `.m15` / `.nst` / `.wow`
+
+<div align="center">
+
+| Extension | Format |
+|---|---|
+| `.symmod` | Symphonie (SymMOD) |
+| `.med` `.mmd0`–`.mmd3` `.mmdc` | MED / OctaMED |
+| `.it` | Impulse Tracker |
+| `.mptm` | OpenMPT (read as IT) |
+| `.xm` | FastTracker 2 |
+| `.s3m` | Scream Tracker 3 |
+| `.stm` | Scream Tracker 2 |
+| `.mtm` | MultiTracker |
+| `.mod` | ProTracker |
+| `.m15` | 15-instrument Soundtracker |
+| `.nst` | NoiseTracker |
+| `.wow` | Mod's Grave (8 channels) |
+
+</div>
 
 ---
 
@@ -117,7 +123,7 @@ $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Downsampl
 $\color{orange}{\LARGE\bullet}$ &nbsp; **`--vec-dim 8`** $`\color[RGB]{197,188,187}\textsf{better results than}`$ `--downsample 2`<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; $`\color{lightgray}\pmb{\textsf{Support for up to 32 channels}}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; **`--cut SEC`** $`\color[RGB]{197,188,187}\textsf{end the song at the last pattern}`$ $`\color[RGB]{197,188,187}\textsf{boundary by SEC;}`$ `--cap-180` $`\color[RGB]{197,188,187}\textsf{keeps the old 180 s cap}`$<br>
-$\color{orange}{\LARGE\bullet}$ &nbsp; **`--verysimplegui`** $`\color[RGB]{197,188,187}\textsf{and}`$ **`--no-scope`** $`\color[RGB]{197,188,187}\textsf{lighter GUIs}`$<br>
+$\color{orange}{\LARGE\bullet}$ &nbsp; **`--simplegui`**, **`--verysimplegui`** $`\color[RGB]{197,188,187}\textsf{for lighter and simpler GUI}`$<br>
 $\color{orange}{\LARGE\bullet}$ &nbsp; **`--background`** $`\color[RGB]{197,188,187}\textsf{writes only}`$ `SONG_background.html` $`\color[RGB]{197,188,187}\textsf{a fullscreen backdrop for a}`$ $`\color[RGB]{197,188,187}\textsf{website or a presentation: the visualizer}`$ $`\color[RGB]{197,188,187}\textsf{and the music, no tracker grid or controls,}`$ $`\color[RGB]{197,188,187}\textsf{resizes with the window}`$<br>
 
 Convert any SymMOD, MED, IT, MPTM, XM, S3M, STM, MTM, MOD, M15, NST or WOW module into a ShaderToy shader, complete with visualization and a note/effect overlay view,
@@ -149,7 +155,7 @@ The 64K stack-space limit. As shader local-variable usage approaches that ceilin
 ### Command-line reference
 
 ```math
-\color[RGB]{197,188,187}\small
+\color[RGB]{148,141,140}\small
 \begin{array}{l}
 \strut\verb!mod2glsl_package % ./mod_player.sh --help!\\
 \strut\verb!⚙️  defaults: --view 3 --upsample 2 --declip-ai --wide --dealias --beats --vlc-mix --bwe!\\
@@ -382,6 +388,8 @@ row seek.
 
 ## $${\color{coral}\textsf{🎛️ MOD effects reference}}$$
 
+<div align="center">
+
 | Code  | Effect |
 |-------|---|
 | `0xy` | Arpeggio |
@@ -407,6 +415,8 @@ row seek.
 | `ECx` / `EDx` | Note cut / note delay |
 | `EEx` | Pattern delay |
 | `Fxx` | Set speed/tempo |
+
+</div>
 
 ---
 
