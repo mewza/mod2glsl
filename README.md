@@ -16,7 +16,7 @@ $${\Large\color{orange}\textsf{plus a standalone single page HTML player}}$$$${\
 
 ## $${\color{cyan}\textsf{📖 Overview}}$$
 
-`mod_player.py` converts MOD files into ShaderToy presentations that you can load with ShaderToy plug-in via JSON. It supports two modes --png embedding a mod into PNG encapsulation or embedded into the code with limited capacity but due to custom sample compression and downsampling fetures able to fit even 400k-500k MODs into the shader.
+`mod_player.py` converts mod files into HTML and ShaderToy presentations that you can load with ShaderToy plug-in via JSON. It supports two modes --png embedding a mod into PNG encapsulation or embedded into the code with limited capacity but due to custom sample compression and downsampling fetures able to fit even 400k-500k MODs into the shader.
 
 ## $${\color{yellow}\textsf{✨ Features}}$$
 
