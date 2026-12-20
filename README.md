@@ -158,7 +158,7 @@ The 64K stack-space limit. As shader local-variable usage approaches that ceilin
 ### Command-line reference
 
 ```math
-\color{dimgray}\small
+\color{gray}\small
 \begin{array}{l}
 \strut\verb!mod2glsl_package % ./mod_player.sh --help!\\
 \strut\verb!⚙️  defaults: --view 0 --upsample 2 --declip-ai --wide --dealias --beats --vlc-mix --bwe!\\
