@@ -31,7 +31,7 @@ $${\LARGE\color{deepskyblue}\textsf{🎬 Live demo}}$$
 
 https://github.com/user-attachments/assets/14213d1d-1a07-40e6-b30e-4db7a50b8cd8
 
-<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>$`{\color{orange}\pmb{\textsf{MOD2GLSL v2.1}}}`$ <samp>• <a href="https://www.shadertoy.com/view/7cffzj">shadertoy.com/view/7cffzj</a></samp>
+<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>$`{\color{orange}\pmb{\textsf{DigitalInnovations.MOD}}}`$ <samp>• <a href="https://www.shadertoy.com/view/7cffzj">shadertoy.com/view/7cffzj</a></samp>
 
 </div>
 
