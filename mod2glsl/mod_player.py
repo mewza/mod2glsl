@@ -3063,12 +3063,15 @@ def _brand_outputs(bases, dirs=('.',), force=False):
     if n: print(f"   \U0001f3f7  branded {n} output file(s): SYNTHGRI-LA V{_SYNTHGRILA_VERSION}")
 
 
+_ST_EXPORT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'shadertoy_export')   # at import: no __file__ at exit
+
+
 def _st_small_json(bases, dirs=('.',), t0=0.0):
     """--shadertoy (user 2026-12-19 "make it default for --shadertoy"): next to each <base>[-glsl]_shadertoy.json this
     run wrote, <...>_small.json: the same code without comments / indentation (tools/shadertoy_export/st_compact_json.py).
     Called after _brand_outputs: the branding pattern needs the spaced title text."""
     import os as _os, sys as _sys
-    _d = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'tools', 'shadertoy_export')
+    _d = _ST_EXPORT_DIR
     if _d not in _sys.path:
         _sys.path.insert(0, _d)
     try:
@@ -31211,7 +31214,7 @@ def main():
         pass
     parser = argparse.ArgumentParser(
         prog='mod_player.py',
-        description='SYMMOD/IT/XM/S3M/MOD → HTML player + ShaderToy GLSL (+ optional PNG samples).',
+        description='SYMMOD/IT/XM/S3M/MED/STM/MTM/MOD → HTML player + ShaderToy GLSL (+ optional PNG samples).',
         formatter_class=_ArgFmt,
         epilog=(
             "Examples:\n"
@@ -31221,7 +31224,7 @@ def main():
             "  python3 mod_player.py SONG.S3M --no-dsp --bitrate hi\n\n"
             "  # Audition only order positions 35-36 (speed carried over from earlier):\n"
             "  python3 mod_player.py SONG.S3M --positions 35-36 --no-dsp\n\n"
-            "Input formats: .symmod  .it  .xm  .s3m  .mod\n"
+            "Input formats: .symmod  .med  .stm  .mtm  .it  .xm  .s3m  .mod\n"
             "Outputs:       SONG_player.html, SONG_shadertoy_{common,sound,bufferA,image}.glsl,\n"
             "               SONG_shadertoy.json (one-click ShaderToy import)\n"))
     # Friendlier argparse errors: on a bad/missing argument, print a short
@@ -31234,7 +31237,7 @@ def main():
             "  Full help: python3 mod_player.py --help\n\n")
         sys.exit(2)
     parser.error = _friendly_argerror
-    parser.add_argument('modfile', help='.symmod / .it / .xm / .s3m / .mod file to play')
+    parser.add_argument('modfile', help='.symmod / .med / .stm / .mtm / .it / .xm / .s3m / .mod file to play')
     parser.add_argument('--bamboo-verb', '--bamboo', dest='bamboo_verb', action='store_true',
                         default=False,
                         help="Use the TDM 'Bamboo' stochastic reverb (16 hash-jittered taps, "
@@ -32099,9 +32102,11 @@ def main():
     # `'--x' in sys.argv` checks and the NNA template-subprocess respawn see the
     # same canonical form.
     _MOD_EXTS = ('.mod', '.s3m', '.xm', '.it', '.symmod', '.stm', '.mtm',
-                 '.m15', '.nst', '.wow')
+                 '.m15', '.nst', '.wow', '.med', '.mmd0', '.mmd1', '.mmd2', '.mmd3', '.mmdc')
+    _MED_PREFIX = ('med.', 'mmd0.', 'mmd1.', 'mmd2.', 'mmd3.')      # Amiga-style MED.Song
     _mf_idx = [i for i, a in enumerate(sys.argv[1:], 1)
-               if not a.startswith('-') and a.lower().endswith(_MOD_EXTS)]
+               if not a.startswith('-')
+               and (a.lower().endswith(_MOD_EXTS) or os.path.basename(a).lower().startswith(_MED_PREFIX))]
     if _mf_idx and _mf_idx[0] != 1:
         sys.argv.insert(1, sys.argv.pop(_mf_idx[0]))
     args = parser.parse_args()
@@ -32214,7 +32219,7 @@ def main():
         MODAL['legato'] = True
     _PRE_FAT_GAIN_DB[0] = float(getattr(args, 'gain_db', 0.0) or 0.0)
     if getattr(args, 'shadertoy_only', False) and not any(a == '--gain' or a.startswith('--gain=') for a in sys.argv):
-        _PRE_FAT_GAIN_DB[0] = 3.0   # --shadertoy: the site plays Sound raw (no page maximizer): +3 dB into the FAT knee (user 12-19 "make it +3"; was +5)
+        _PRE_FAT_GAIN_DB[0] = 3.7   # --shadertoy: the site plays Sound raw (no page maximizer): +3.7 dB into the FAT knee (user 12-19 "another .7 db"; was +3, +5)
     DECIM_CFG['auto']   = bool(getattr(args, 'auto_decimate', False))
     DECIM_CFG['list']   = str(getattr(args, 'decimate', '') or '')
     DECIM_CFG['drop']   = bool(getattr(args, 'drop_unused', False))
@@ -32304,6 +32309,40 @@ def main():
                      f"`python symmod2it.py {args.modfile}` by hand to see why.")
         args.modfile = _sy_out
         _SRC_FMT[0] = 'SymMOD'      # remember the ORIGINAL format for the title
+
+    # ── MED / STM / MTM transparent conversion (fmt2it.py: the Surrealizer app's loaders, 2026-12-19) ──
+    # MMD0-3 / MMDC, Scream Tracker 2 and MultiTracker modules convert to X.it next to the source; a .it
+    # there that fmt2it did not write is kept (X_med.it / X_stm.it / X_mtm.it instead).
+    with open(args.modfile, 'rb') as _ff:
+        _ffh = _ff.read(64)
+    _ff_fmt = None
+    if _ffh[:3] == b'MMD' and _ffh[3:4] in (b'0', b'1', b'2', b'3', b'C'):
+        _ff_fmt = 'MED'
+    elif _ffh[:4] == b'MTM\x10':
+        _ff_fmt = 'MTM'
+    elif (len(_ffh) == 64 and _ffh[28] in (0x1A, 0x02) and _ffh[29] == 2
+          and 100 * _ffh[30] + _ffh[31] in (110, 200, 210, 220, 221)
+          and all(not v or 32 <= v <= 126 for v in _ffh[20:28]) and _ffh[60:64] != b'SCRM'):
+        _ff_fmt = 'STM'
+    if _ff_fmt:
+        _ff_base, _ff_ext = os.path.splitext(args.modfile)
+        if _ff_ext.lower() not in ('.med', '.mmd0', '.mmd1', '.mmd2', '.mmd3', '.mmdc', '.stm', '.mtm'):
+            _ff_base = args.modfile                     # Amiga-style MED.Song: keep the whole name
+        _ff_out = _ff_base + '.it'
+        if os.path.exists(_ff_out):
+            with open(_ff_out, 'rb') as _ffo:
+                if _ffo.read(64)[60:64] != b'F2IT':
+                    _ff_out = f"{_ff_base}_{_ff_fmt.lower()}.it"
+        print(f"🎼  {_ff_fmt} detected → converting (fmt2it.py) → {_ff_out}")
+        import subprocess as _ff_sp
+        _ff_r = _ff_sp.run([sys.executable,
+                            os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fmt2it.py'),
+                            args.modfile, _ff_out])
+        if _ff_r.returncode != 0 or not os.path.exists(_ff_out):
+            sys.exit(f"   ✗ {_ff_fmt} conversion failed (rc {_ff_r.returncode}) — run "
+                     f"`python fmt2it.py {args.modfile}` by hand to see why.")
+        args.modfile = _ff_out
+        _SRC_FMT[0] = _ff_fmt       # the ORIGINAL format for the title
 
     # ── MIX RATE: one source of truth for every consumer (mixrate.py) ─────────
     # TARGET DECIDES THE RATE. ShaderToy renders its Sound tab at a FIXED
@@ -33203,15 +33242,14 @@ def main():
               f"{_ie_xm} instruments carry a vol envelope.")
     elif fmt in ('STM', 'MTM'):
         raise ValueError(
-            f"{fmt} format is not yet implemented in this player. "
-            f"Currently supported: MOD (full), S3M (partial), XM (Phase-1), "
-            f"IT (Phase-1). Patches welcome."
+            f"{args.modfile!r} has the {fmt} extension but is not a module fmt2it.py reads "
+            f"(an STM song without samples, or a damaged file)."
         )
     else:
         raise ValueError(
             f"Unknown module format for {args.modfile!r}: signature check failed and "
             f"file extension is not in the recognized set "
-            f"(.mod / .s3m / .xm / .it / .stm / .mtm / .m15 / .nst / .wow). "
+            f"(.mod / .s3m / .xm / .it / .symmod / .med / .stm / .mtm / .m15 / .nst / .wow). "
             f"If this really is a tracker module, rename it with the correct extension "
             f"or report the file so we can add a signature for it."
         )
