@@ -10,7 +10,7 @@
 ![XM](https://img.shields.io/badge/XM-FastTracker2-orange?style=flat-square)
 ![S3M](https://img.shields.io/badge/S3M-ScreamTracker3-1ca7c0?style=flat-square)
 
-$${\Large\color{orange}\textsf{SymMOD, IT, XM, S3M, MTM, MED, and MOD Player now with Synthgri-la AI that replaces samples with soft-synth models that mimic samples in the mod and renders into standalone HTML page and ShaderToy shader}}$$
+$${\Large\color{orange}\textsf{SymMOD, IT, XM, S3M, MTM, MED, and MOD player engine - now with Synthgri-la AI that replaces samples with soft-synth models that mimic samples in the mod and renders into standalone HTML page and ShaderToy shader}}$$
 $${\Large\color{lightgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 ## $${\color{deepskyblue}\textsf{🎬 Live demo}}$$
