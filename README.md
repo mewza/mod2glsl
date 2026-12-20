@@ -15,9 +15,9 @@
 ![MTM](https://img.shields.io/badge/MTM-MultiTracker-8e6c4f?style=flat-square)
 
 $${\Large\color[RGB]{184,170,156}\textsf{SymMOD, IT, XM, S3M, MTM, MED, and MOD player engine - now with Synthgri-la AI}}$$
-$${\Large\color[RGB]{184,170,156}\textsf{that replaces samples with soft-synth models that mimic samples in the mod}}$$
+$${\Large\color{lightgray}\textsf{that replaces samples with soft-synth models that mimic samples in the mod}}$$
 $${\Large\color[RGB]{184,170,156}\textsf{and renders into standalone HTML page and ShaderToy shader}}$$
-$${\Large\color[RGB]{184,170,156}\textsf{w/ 5.1 and 7.1 Surround sound VBAP360 mixer}}$$
+$${\Large\color{lightgray}\textsf{w/ 5.1 and 7.1 Surround sound VBAP360 mixer}}$$
 $${\Large\color{lightgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 $${\LARGE\color{deepskyblue}\textsf{🎬 Live demo}}$$
