@@ -21,7 +21,6 @@ $${\Large\color{lightgray}\textsf{w/ 5.1 and 7.1 Surround sound VBAP360 mixer}}$
 $${\Large\color{dimgray}\textsf{© 2026 Orblivius — All rights reserved}}$$
 
 <a href="https://www.paypal.com/ncp/payment/N3NBQH7E3C29N"><img src="https://github.com/user-attachments/assets/edd57a66-322f-405d-ab82-922c6897f238" alt="Donate Now" width="186" height="42"></a><br>
-<img src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg" alt="cards"><br>
 
 $${\LARGE\color{deepskyblue}\textsf{🎬 Live demo}}$$
 
