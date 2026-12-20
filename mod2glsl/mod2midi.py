@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""mod2midi.py — export a tracker module (MOD / S3M / XM / IT) to a MIDI file.
+"""mod2midi.py — export a tracker module (MOD / NST / S3M / XM / IT / MPTM) to a MIDI file
+(SymMOD / MED / STM / MTM / M15 / WOW: `mod_player.py SONG --export-midi`, which converts them first).
 
 Part of MOD2GLSL. Reuses the SAME mikit_engine playback the GLSL exporter uses:
 the module is "played" into VoiceSegments (one contiguous note per voice trigger),
@@ -342,13 +343,15 @@ def _sample_pcm_list(modfile, fmt):
 
 
 def _load_player(modfile, fmt=None):
-    """Load MOD/S3M/IT via mikit_engine (XM via the archived engine) → a run-able
+    """Load MOD/NST/S3M/IT/MPTM via mikit_engine (XM via the archived engine) → a run-able
     player whose .run() yields VoiceSegments."""
     import mikit_engine as me
     fmt = (fmt or modfile.rsplit('.', 1)[-1]).lower()
     loader = getattr(me, {'it':  'load_it_native',
+                          'mptm': 'load_it_native',     # OpenMPT's IT (v2.1)
                           's3m': 'load_s3m_native',
-                          'mod': 'load_mod_native'}.get(fmt, ''), None)
+                          'mod': 'load_mod_native',
+                          'nst': 'load_mod_native'}.get(fmt, ''), None)   # NoiseTracker: a 4-channel MOD (v2.1)
     if loader is None:
         # XM (mikit_engine has no native XM loader) → validated archived engine,
         # which yields the SAME VoiceSegment shape (+ _tick_tempos).
@@ -359,7 +362,8 @@ def _load_player(modfile, fmt=None):
             loader = None
     if loader is None:
         raise ValueError(f"MIDI export: no loader for '.{fmt}' modules "
-                         f"(supported: mod, s3m, xm, it)")
+                         f"(supported: mod, nst, s3m, xm, it, mptm; SymMOD / MED / STM / MTM / M15 / WOW: "
+                         f"mod_player.py SONG --export-midi converts them first)")
     return loader(modfile)
 
 
@@ -674,6 +678,6 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--no-pedal"]
     pedal = "--no-pedal" not in sys.argv
     if not args:
-        print("usage: python mod2midi.py <module.(mod|s3m|xm|it)> [out.mid] [--no-pedal]")
+        print("usage: python mod2midi.py <module.(mod|nst|s3m|xm|it|mptm)> [out.mid] [--no-pedal]")
         sys.exit(1)
     export_midi(args[0], args[1] if len(args) > 1 else None, pedal=pedal)

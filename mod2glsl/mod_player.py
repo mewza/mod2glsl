@@ -32176,7 +32176,17 @@ def main():
                              'compile, but raw 8-bit samples (no RVQ) so quality differs. ShaderToy setup: '
                              'Image/Common iChannel0 = SONG_player_data.png via the Unofficial Plugin '
                              '"Custom Textures".')
-    # v2.1: no --export-midi (user 12-20: "midi is not part of MOD2GLSL"; mod2midi.py is not shipped)
+    parser.add_argument('--export-midi', dest='export_midi', nargs='?', const='',
+                        default=None, metavar='OUT.mid',
+                        help='Export the module to a Standard MIDI File (SymMOD/MED/IT/MPTM/XM/S3M/STM/MTM/MOD/M15/NST/WOW → .mid) and '
+                             'exit — no GLSL build. Optional output path (default: <module>.mid). '
+                             'Reuses the mikit_engine playback (same notes the GLSL exporter voices). '
+                             'Sample/instrument names are auto-mapped to GM programs; percussion-named '
+                             'samples (kick/snare/hat/…) go to a Drums track on MIDI ch 10 with GM keys; '
+                             'per-note volume envelopes/slides are written as CC11 Expression. Still a '
+                             'lossy score export: pitch effects (vibrato/portamento/arpeggio) flatten to '
+                             'the note-on pitch, and credit-text sample names (common in MODs) default '
+                             'to Grand Piano. One MIDI track per tracker channel + one Drums track.')
     parser.add_argument('--lut', dest='lut', action='store_true', default=False,
                         help='EXPERIMENTAL: replace the O(128) backward trigger SCAN in the Sound '
                              'tab with an O(log) binary search into a precomputed per-channel '
@@ -32870,6 +32880,20 @@ def main():
     _FX_MODE[0] = {'off': 0, 'maxi': 1, 'soundfield': 2, 'binaural': 2}.get(getattr(args, 'fx_mode_name', None) or 'maxi', 1)
     _FX_BIN[0] = 1 if getattr(args, 'fx_mode_name', None) == 'binaural' else 0   # --fx binaural: the page's BIN_DEFAULT (2026-12-17)
     _MIDS_DB[0] = float(getattr(args, 'mids_db', None) or 0.0)
+
+    # ── MIDI export (--export-midi): dump the module's notes to a Standard MIDI
+    # File and exit BEFORE any GLSL build. Reuses the mikit_engine playback (the
+    # same VoiceSegments the GLSL/segment exporter voices) via mod2midi.
+    if getattr(args, 'export_midi', None) is not None:
+        import mod2midi as _m2m
+        _mid_out = args.export_midi or (os.path.splitext(args.modfile)[0] + '.mid')
+        print(f"🎼  MIDI export: {args.modfile} → {_mid_out}")
+        try:
+            _m2m.export_midi(args.modfile, _mid_out)
+        except Exception as _mid_err:
+            print(f"   ✗ MIDI export failed: {_mid_err}")
+            sys.exit(1)
+        return
 
     # --viz default depends on the data path: non-PNG (embedded) builds — the
     # GPU-constrained shadertoy.com publish target — default to viz 0 (the
