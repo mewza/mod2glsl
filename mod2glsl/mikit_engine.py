@@ -675,15 +675,27 @@ class ITColumn:
         cell = self.cell
         tick = self.tick
 
-        # Volume column effects
+        # Volume column effects as Impulse Tracker plays them (ITTECH; v2.1, user 12-20 "Fix them here": a/b slid every
+        # tick and c/d once, e/f set the vibrato depth / speed): a / b (65-74 / 75-84) fine volume slide up / down on
+        # tick 0, c / d (85-94 / 95-104) volume slide up / down on the other ticks, x = 0 repeats the last a-d value;
+        # e / f (105-114 / 115-124) pitch slide down / up by x * 4 on the ticks after the first (x = 0: the E / F
+        # memory); g tone portamento; h vibrato depth
         if cell.has_vol:
             v = cell.vol
-            if 65 <= v <= 74:   self._eff_vol_slide_up(v - 65)
-            elif 75 <= v <= 84: self._eff_vol_slide_dn(v - 75)
-            elif 85 <= v <= 94: self._eff_fine_vol_up(v - 85)
-            elif 95 <= v <= 104: self._eff_fine_vol_dn(v - 95)
-            elif 105 <= v <= 114: self._eff_vib_depth(v - 105)
-            elif 115 <= v <= 124: self._eff_vib_speed(v - 115)
+            if 65 <= v <= 104:
+                x = (v - 65) % 10
+                if x: self.vvolslidespd = x
+                else: x = self.vvolslidespd
+                if v <= 74:   self._eff_fine_vol_up(x)
+                elif v <= 84: self._eff_fine_vol_dn(x)
+                elif v <= 94: self._eff_vol_slide_up(x)
+                else:         self._eff_vol_slide_dn(x)
+            elif 105 <= v <= 124:
+                x = (v - 105) % 10
+                if self.tick == 0:
+                    if x: self.pitchslidespd = x << 2
+                elif v <= 114: self._frq_dn(self.pitchslidespd)
+                else:          self._frq_up(self.pitchslidespd)
             elif 193 <= v <= 202: self._eff_porta(v - 193, cell.par if cell.has_eff and cell.eff == 7 else None)
             elif 203 <= v <= 212: self._eff_vib_noteoff(v - 203)
 
@@ -934,13 +946,17 @@ class ITColumn:
                 if lo == 0:
                     self.loopback_point = self.eng.row
                 else:
+                    # inside the CURRENT pattern (v2.1, user 12-20 "Fix them here": break_to_row also moved to the
+                    # next order); a finished loop moves the loop start to the next row, as Impulse Tracker
                     if self.loopback_count == 0:
                         self.loopback_count = lo
-                        self.eng.break_to_row = self.loopback_point + 1
+                        self.eng.loop_to_row = self.loopback_point + 1
                     else:
                         self.loopback_count -= 1
                         if self.loopback_count > 0:
-                            self.eng.break_to_row = self.loopback_point + 1
+                            self.eng.loop_to_row = self.loopback_point + 1
+                        else:
+                            self.loopback_point = self.eng.row + 1
             elif hi == 0xC:   # note cut at tick lo
                 pass  # handled in post
             elif hi == 0xD:   # note delay at tick lo
@@ -960,23 +976,20 @@ class ITColumn:
                 self.voice.cut = True
 
     def _eff_T(self, par):
-        if self.tick == 0:
-            if par >= 0x20:
+        # T0x / T1x slide the tempo down / up by x on every tick after the first, T00 repeats the last slide, as
+        # Impulse Tracker (v2.1, user 12-20 "Fix them here": slid once per row, T00 did nothing)
+        if par >= 0x20:
+            if self.tick == 0:
                 self.eng.tempo = par
-            else:
-                if par >> 4 == 0:
-                    self.eng.tempo = max(32, self.eng.tempo - (par & 0xF))
-                elif par >> 4 == 1:
-                    self.eng.tempo = min(255, self.eng.tempo + (par & 0xF))
-                else:
-                    if par:
-                        self.temposlidespd = par
-                    hi = (self.temposlidespd >> 4) & 0xF
-                    lo = self.temposlidespd & 0xF
-                    if hi:
-                        self.eng.tempo = min(255, self.eng.tempo + hi)
-                    elif lo:
-                        self.eng.tempo = max(32, self.eng.tempo - lo)
+            return
+        if self.tick == 0:
+            if par:
+                self.temposlidespd = par
+            return
+        if self.temposlidespd >> 4 == 1:
+            self.eng.tempo = min(255, self.eng.tempo + (self.temposlidespd & 0xF))
+        elif self.temposlidespd:
+            self.eng.tempo = max(32, self.eng.tempo - (self.temposlidespd & 0xF))
 
     def _eff_U(self, par):
         if self.tick == 0:
@@ -1006,11 +1019,9 @@ class ITColumn:
             self.np = self.cp
 
     def _eff_Y(self, par):
-        # Panbrello: like tremolo but on panning
-        if self.tick == 0:
-            if par >> 4:  self.vibspd = par >> 4   # reuse vibspd for panbrello
-            if par & 0xF: self.vibdpt = par & 0xF
-        # Not implementing full panbrello for now
+        # Panbrello is not played; it no longer writes the vibrato speed / depth either (v2.1, user 12-20 "Fix them here":
+        # a later H00 / K / volume-column h took Yxy's values)
+        return
 
     # Vol-column effect sub-dispatchers
     def _eff_vol_slide_up(self, v):
@@ -1033,9 +1044,11 @@ class ITColumn:
         if self.tick == 0: self.vibspd = v
         self.do_vibrato()
 
+    _VC_PORTA = (0, 1, 4, 8, 16, 32, 64, 96, 128, 255)   # IT volume column g0-g9 -> tone portamento speed
+
     def _eff_porta(self, v, override_par):
-        # vol-col portamento (G command value 0-9 stored as speed)
-        spd = override_par if override_par is not None else (v if v else self.pitchslidespd)
+        # vol-col portamento gx: the speed is IT's table [x] (v2.1, user 12-20 "Fix them here": was x), g0 = memory
+        spd = override_par if override_par is not None else (self._VC_PORTA[v] if v else self.pitchslidespd)
         self._eff_G(spd)
 
     def _eff_vib_noteoff(self, v):
@@ -1098,6 +1111,7 @@ class ITPlayer:
         self.run_gv = 128
         self.order_jump = 0
         self.break_to_row = 0
+        self.loop_to_row = 0    # SBx: row + 1 in the CURRENT pattern (v2.1)
         self.pattern_delay = 0
         self.pattern_del_rq = 0
 
@@ -1477,6 +1491,7 @@ class ITPlayer:
         self.song_pos = 0
         self.order_jump = 0
         self.break_to_row = 0
+        self.loop_to_row = 0    # SBx: row + 1 in the CURRENT pattern (v2.1)
         self.pattern_delay = 0
         self.pattern_del_rq = 0
 
@@ -1529,6 +1544,10 @@ class ITPlayer:
                 else:
                     self.row += 1
 
+                # SBx pattern loop: back to its row in the SAME pattern; a jump / break on the row wins (v2.1, user 12-20 "Fix them here")
+                if self.loop_to_row and not (self.order_jump or self.break_to_row):
+                    self.row = self.loop_to_row - 1
+                self.loop_to_row = 0
                 # Handle pattern boundary / order jump / break
                 if self.row >= current_pat_rows or self.order_jump or self.break_to_row:
                     if self.order_jump:
@@ -1561,6 +1580,9 @@ class ITPlayer:
                         self.row = 0
 
                     current_pat_rows = len(self.patterns[pat_no])
+                    for _lc in self.columns:   # a new pattern: SBx loops start at its row 0 again (v2.1)
+                        _lc.loopback_point = 0
+                        _lc.loopback_count = 0
 
                 # Load row data into columns
                 self._load_row(pat_no, self.row)
@@ -2260,6 +2282,10 @@ def _decode_it_pattern(data, num_rows, num_chans):
                 elif eff == 5: last_E[ch] = par
                 elif eff == 6: last_F[ch] = par
                 elif eff == 7: last_G[ch] = par
+            # Xxx is 00-FF in an IT file (X80 = centre); the engine pans 0-64, as load_mod_native's 8xx >> 2
+            # (v2.1, user 12-20 "Fix them here": X40 and up played hard right)
+            if eff == 24:
+                par = min(64, (par + 2) >> 2)
 
         cell = ITCell(
             note=note, inst=inst, vol=vol, eff=eff, par=par,

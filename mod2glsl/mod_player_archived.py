@@ -3699,8 +3699,8 @@ def _xm_or_it_effect_to_mod(eff, param, is_xm=True, allow_ext=True):
         #                                 natural tail mikit/openMPT play.
         #   R (0x1B) = retrigger Rxy    → MOD E9x (extended retrigger; xy = speed)
         #   P (0x19) = pan slide Pxy    → MOD A0x or A x0 best-effort (approximate)
-        #   G (0x10) = global vol slide → not directly MOD-mappable; treated as Axx (channel slide)
-        #   H (0x11) = global vol slide (mem) → same as G
+        #   G (0x10) = set global volume, H (0x11) = global volume slide → dropped: the pattern
+        #                                 engine has no global volume (they were a channel slide Axx)
         # L/T/X have no clean MOD equivalents — still drop.
         if eff == 0x14:
             # K with param>0 = delayed key-off at tick `param`. Drop to 0 here and
@@ -3721,8 +3721,10 @@ def _xm_or_it_effect_to_mod(eff, param, is_xm=True, allow_ext=True):
                 return (0x8, max(0, 0x80 - y * 8))
             return (0, 0)   # both or neither: skip
         if eff == 0x10 or eff == 0x11:
-            # Gxy/Hxy: global vol slide. Best-effort as channel vol slide Axx.
-            return (0xA, param)
+            # Gxx = set global volume, Hxy = global volume slide: no global volume in the pattern engine,
+            # so they are dropped like IT Vxx / Wxy (v2.1, user 12-20 "Fix XM too"; they were (0xA, param),
+            # a CHANNEL volume slide: G40 slid the channel up by 4 a tick, G00 became A00)
+            return (0, 0)
         return (0, 0)
 
     # ── IT (S3M-style letter effects, 1=A .. 26=Z) → MOD numeric. ──
@@ -3770,7 +3772,7 @@ def _xm_or_it_effect_to_mod(eff, param, is_xm=True, allow_ext=True):
             0x2: (0xE, 0x50 | lo),    # S2 set finetune     → E5x
             0x3: (0xE, 0x40 | lo),    # S3 vibrato waveform → E4x
             0x4: (0xE, 0x70 | lo),    # S4 tremolo waveform → E7x
-            0x6: (0xE, 0x60 | lo),    # S6 pattern loop     → E6x
+            # S6x is IT's fine pattern delay (x ticks): no MOD code (v2.1, user 12-20 "Fix them here": was E6x, a pattern loop)
             0x8: (0x8, min(255, lo * 17)),  # S8 set pan 0..F → MOD 8xx 0..255
             0xB: (0xE, 0x60 | lo),    # SB pattern loop     → E6x
             0xC: (0xE, 0xC0 | lo),    # SC note cut         → ECx
@@ -3786,8 +3788,10 @@ def _xm_or_it_effect_to_mod(eff, param, is_xm=True, allow_ext=True):
         if hi == 0xA and allow_ext:
             return (EXT_HIGH_OFFSET, lo)
         return (0, 0)
-    if cmd == 19:  return (0xF, param)                     # T: tempo (Fxx with xx>=0x20)
-    if cmd == 20:  return (0xE, 0x40 | lo)                 # U: fine vibrato → E4x (approx)
+    if cmd == 19:                                          # T: tempo (Fxx with xx>=0x20); T0x / T1x tempo
+        return (0xF, param) if param >= 0x20 else (0, 0)   # slides: no MOD code (v2.1, user 12-20 "Fix them here": they played as Fxx set speed)
+    if cmd == 20:                                          # U: fine vibrato → 4xy at a quarter of the depth
+        return (0x4, (hi << 4) | ((lo + 3) >> 2))          # (approx; v2.1, user 12-20 "Fix them here": was E4x, the vibrato WAVEFORM)
     if cmd == 23:  return (0x8, param)                     # X: set panning (param 0..FF)
     # ── EXTENDED: IT-only commands, preserved via codes >= EXT_BASE ──
     if allow_ext:
@@ -4923,7 +4927,9 @@ class ITFile:
                 elif eff == 5: last_E[ch] = par
                 elif eff == 6: last_F[ch] = par
                 elif eff == 7: last_G[ch] = par
-            m_eff, m_par = _xm_or_it_effect_to_mod(eff, par, is_xm=False)
+            # allow_ext=False (v2.1, user 12-20 "Fix them here"): IT M>40 / N / P / V / W / Y / SAx have no MOD code; as
+            # 0x10-0x16 the cell kept their low 4 bits and the pattern engine played them as ProTracker 1-6 / 0
+            m_eff, m_par = _xm_or_it_effect_to_mod(eff, par, is_xm=False, allow_ext=False)
             if eff != 0 and m_eff == 0 and m_par == 0:
                 self._unsupported_effects += 1
 
