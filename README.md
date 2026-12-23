@@ -19,6 +19,8 @@
 ![NST](https://img.shields.io/badge/NST-NoiseTracker-6d8a9c?style=flat-square)
 ![WOW](https://img.shields.io/badge/WOW-Mod%27s%20Grave-8e44ad?style=flat-square)
 
+https://github.com/user-attachments/assets/467771d0-0212-4947-8c36-4d85f1935297
+
 $${\Large\color[RGB]{184,170,156}\textsf{SymMOD, MED, IT, MPTM, XM, S3M, STM, MTM, MOD, M15, NST and WOW}}$$
 $${\Large\color{lightgray}\textsf{player engine - now with Synthgri-la AI that replaces samples with}}$$
 $${\Large\color[RGB]{184,170,156}\textsf{soft-synth models that mimic samples in the mod and renders}}$$
