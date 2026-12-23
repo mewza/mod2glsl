@@ -2,8 +2,6 @@
 
 # $${\color{cyan}{\normalsize\textsf{🎵}}\ {\Huge\textsf{MOD2GLSL v2.1}}\ {\Huge\textsf{🎵}}}$$
 
-https://github.com/user-attachments/assets/ec801396-16c6-4d4d-912b-ad1f043580c1
-
 ![Version](https://img.shields.io/badge/version-2.1-orange?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square&logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-ShaderToy%20%2B%20HTML-7e57c2?style=flat-square)
